@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.3/font/bootstrap-icons.css">
+    <!-- <link rel="stylesheet" href="dash.css"> -->
+    <style>
+    body {
+            background-color: #f8f9fa;
+            padding-top: 20px;
+            padding-bottom: 40px;
+        }
+        .app-card {
+            transition: transform 0.2s, box-shadow 0.2s;
+            border-radius: 12px;
+            overflow: hidden;
+            height: 100%;
+        }
+        .app-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .app-icon {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            font-size: 28px;
+        }
+        .app-item {
+            cursor: pointer;
+        }
+        .header {
+            color: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        .search-box {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        .ip-address {
+            font-family: monospace;
+            background-color: #f1f3f5;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+        .header-container {
+       background: linear-gradient(120deg, #FED208 50%, #025EA0 50%);
+
+
+
+
+
+            color: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 5);
+            margin: 2rem auto;
+        }
+        .header-img {
+            height:107px;
+            width: auto;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            object-fit: contain;
+        }</style>
+</head>
+<body dir="rtl">
+    <div class="container">
+        <!-- Header -->
+            
+            <div class="header-container text-center">
+            <div class="row align-items-center">
+                <div class="col-md-3 text-center">
+                    <img src="imge/Emirate.png" alt="Afghan Post Icon" class="header-img">
+                </div>
+                <div class="col-md-6 text-center">
+                    <h3 class="main-title display-7 fw-bold">
+                        <span style="color:white">لیست سیستم های داخلی </span> <span style="color: black;" >&nbsp;شرکت امارتی افغان پُست  </span> 
+                    </h3>
+                </div>
+                <div class="col-md-3 text-center">
+                    <img src="imge/AfghanPost_Logo 5.png" alt="Emirate Logo" class="header-img">
+                </div>
+            </div>
+       
+            <!-- <div class="mt-4 search-box">
+                <div class="input-group">
+                    <input type="text" class="form-control form-control-lg" placeholder="Search applications..." id="searchInput">
+                    <button class="btn btn-light btn-lg" type="button">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </div>
+            </div> -->
+        </div>
+        <!-- Application List -->
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="appList">
+            <!-- App 1 -->
+            <div class="col">
+                <div class="card app-card h-100 app-item" data-url="http://172.16.0.100:84/">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="app-icon  text-white me-3">
+                               <img src="imge/logo.jpg" style="height: 53px;border-radius: 10px;" alt="">
+                            </div>
+                            <h5 class="card-title mb-0" style="margin-right: 15px;">سیستم پُستی داخلی</h5>
+                        </div>
+                        <p class="card-text">سیستم آخذه بسته بندی و توضع  مراسلات رسمی </p>
+                        <div class="mt-3">
+                            <span class="ip-address">IP: 172.16.0.100</span>
+                            <br>
+                            <span class="ip-address">Port: 84</span>
+                        </div>
+                    </div>
+                   <a href="http://172.16.0.100:84/" class="btn " style="background-color: #025EA0; color:white;">Domestic Postal System (DPS)</a>
+                </div>
+            </div>
+            <!-- App 2 -->
+             <div class="col">
+                <div class="card app-card h-100 app-item" data-url="http://172.16.0.100:900/">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="app-icon  text-white me-3">
+                               <img src="imge/logo.jpg" style="height: 53px;border-radius: 10px;" alt="">
+                            </div>
+                            <h5 class="card-title mb-0"style="margin-right: 15px;">سیستم شماره های سیسکو</h5>
+                        </div>
+                        <p class="card-text">سیستم که تمام شماره ها ی سیسکو شرکت امارتی افغان پُست در آن موجود میباشد </p>
+                       <div class="mt-3">
+                            <span class="ip-address">IP: 172.16.0.100</span>
+                            <br>
+                            <span class="ip-address">Port: 900</span>
+                        </div>
+                    </div>
+                   <a href="http://172.16.0.100:900/" class="btn " style="background-color: #025EA0; color:white;">Intenal Conntact System(ICS)</a>
+                </div>
+            </div>
+            <!-- App 3 -->
+            <div class="col">
+                <div class="card app-card h-100 app-item" data-url="http://172.16.0.100:520/">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="app-icon  text-white me-3">
+                               <img src="imge/logo.jpg" style="height: 53px;border-radius: 10px;" alt="">
+                            </div>
+                            <h5 class="card-title mb-0"style="margin-right: 15px;">سیستم تنظیم اسناد</h5>
+                        </div>
+                        <p class="card-text">سیستم مدیریت اسناد برای  تحریر اسناد مورد نیاز این شرکت  </p>
+                        <div class="mt-3">
+                            <span class="ip-address">IP: 172.16.0.100</span>
+                            <br>
+                            <span class="ip-address">Port: 520</span>
+                        </div>
+                    </div>
+                   <a href="http://172.16.0.100:520/" class="btn btn-primary"  style="background-color: #025EA0; color:white;">Document Management System(DMS)</a>
+                </div>
+            </div>
+            <!-- App 4 -->
+                        <div class="col">
+                <div class="card app-card h-100 app-item" data-url="http://172.16.0.100:400/">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="app-icon  text-white me-3">
+                               <img src="imge/logo.jpg" style="height: 53px;border-radius: 10px;" alt="">
+                            </div>
+                            <h5 class="card-title mb-0"style="margin-right: 15px;">سیستم مدیریت خدمات کارگو</h5>
+                        </div>
+                        <p class="card-text">سیستم آخذه اجناس و  اموال  </p>
+                        <div class="mt-3">
+                            <span class="ip-address">IP: 172.16.0.100</span>
+                            <br>
+                            <span class="ip-address">Port: 400</span>
+                        </div>
+                    </div>
+                   <a href="http://172.16.0.100:400/" class="btn btn-primary" style="background-color: #025EA0; color:white;">Cargo Management System(CMS)</a>
+                </div>
+            </div>
+            <!-- App 5 -->
+               <div class="col">
+                <div class="card app-card h-100 app-item" data-url="http://172.16.0.100:300/">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="app-icon  text-white me-3">
+                               <img src="imge/logo.jpg" style="height: 53px;border-radius: 10px;" alt="">
+                            </div>
+                            <h5 class="card-title mb-0"style="margin-right: 15px;">سیستم مدیریت اقارب غیر اصولی خدمات عامه</h5>
+                        </div>
+                        <p class="card-text">سیستم برای شناخت افراد که به شکل متواتر اسناد افراد ناشناس خود شان را می آورند </p>
+                        <div class="mt-3">
+                            <span class="ip-address">IP: 172.16.0.100</span>
+                            <br>
+                            <span class="ip-address">Port: 300</span>
+                        </div>
+                    </div>
+                   <a href="http://172.16.0.100:300/" class="btn btn-primary" style="background-color: #025EA0; color:white;">Aproval Management System(AMS)</a>
+                </div>
+            </div>
+
+            <!-- App 6 -->
+            <div class="col">
+                <div class="card app-card h-100 app-item" data-url="http://172.16.0.100:500/">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="app-icon  text-white me-3">
+                               <img src="imge/logo.jpg" style="height: 53px;border-radius: 10px;" alt="">
+                            </div>
+                            <h5 class="card-title mb-0"style="margin-right: 15px;">سیستم مدیریت خدمات توزیع تا خانه</h5>
+                        </div>
+                        <p class="card-text">مدیر خدمات توزیع تاخانه در سراسر کشور </p>
+                        <div class="mt-3">
+                            <span class="ip-address">IP: 172.16.0.100</span>
+                            <br>
+                            <span class="ip-address">Port: 500</span>
+                        </div>
+                    </div>
+                   <a href="http://172.16.0.100:500/" class="btn btn-primary" style="background-color: #025EA0; color:white;">Home Delivery System(HMS)</a>
+                </div>
+            </div>
+             <!-- App 7 -->
+            <div class="col">
+                <div class="card app-card h-100 app-item" data-url="http://172.16.0.100:200/">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="app-icon  text-white me-3">
+                               <img src="imge/logo.jpg" style="height: 53px;border-radius: 10px;" alt="">
+                            </div>
+                            <h5 class="card-title mb-0"style="margin-right: 15px;">سیستم مدیریت توزیع پُست بکس ها</h5>
+                        </div>
+                        <p class="card-text"> سیستم توزیع پُست بکس ها در سراسر کشور </p>
+                       <div class="mt-3">
+                            <span class="ip-address">IP: 172.16.0.100</span>
+                            <br>
+                            <span class="ip-address">Port: 200</span>
+                        </div>
+                    </div>
+                   <a href="http://172.16.0.100:200/" class="btn btn-primary" style="background-color: #025EA0; color:white;">PostBox Management System(PMS)</a>
+                </div>
+            </div>
+
+
+              <!-- App 7 -->
+            <div class="col">
+                <div class="card app-card h-100 app-item" data-url="http://172.16.0.100:9000/">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="app-icon  text-white me-3">
+                               <img src="imge/logo.jpg" style="height: 53px;border-radius: 10px;" alt="">
+                            </div>
+                            <h5 class="card-title mb-0"style="margin-right: 15px;">سیستم حاضری الکترونیکی </h5>
+                        </div>
+                        <p class="card-text"> تنظیم حاضری شرکت امارتی افغان پُست</p>
+                        <div class="mt-3">
+                            <span class="ip-address">IP: 172.16.0.100</span>
+                            <br>
+                            <span class="ip-address">Port: 9000</span>
+                        </div>
+                    </div>
+                   <a href="http://172.16.0.100:9000/" class="btn btn-primary" style="background-color: #025EA0; color:white;">Electronic Attendance System (EAS)</a>
+                </div>
+            </div>
+
+               <!-- App 8 -->
+            <div class="col">
+                <div class="card app-card h-100 app-item" data-url="https://postalcode.afghanpost.gov.af/">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="app-icon  text-white me-3">
+                               <img src="imge/logo.jpg" style="height: 53px;border-radius: 10px;" alt="">
+                            </div>
+                            <h5 class="card-title mb-0"style="margin-right: 15px;">سیستم کُد پُستی</h5>
+                        </div>
+                        <p class="card-text"> دریافت کُد پُستی موقعیت شما</p>
+                        <div class="mt-3">
+                            <span class="ip-address">https://postalcode.afghanpost.gov.af<span>
+                        </div>
+                    </div>
+                   <a href="https://postalcode.afghanpost.gov.af/" class="btn btn-primary" style="background-color: #025EA0; color:white;">Postal Code & Addressing System(PCA)</a>
+                </div>
+            </div>
+
+               <!-- App 9 -->
+         <div class="col">
+                <div class="card app-card h-100 app-item" data-url="http://172.16.0.33:8069/">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="app-icon  text-white me-3">
+                               <img src="imge/logo.jpg" style="height: 53px;border-radius: 10px;" alt="">
+                            </div>
+                            <h5 class="card-title mb-0"style="margin-right: 15px;">سیستم مالی و حسابی </h5>
+                        </div>
+                        <p class="card-text">راپرور منظم عوایدادات و مصارف شرکت امارتی افغان پُست</p>
+                        <div class="mt-3">
+                            <span class="ip-address">IP: 172.16.0.33</span>
+                            <br>
+                            <span class="ip-address">Port: 8069</span>
+                        </div>
+                    </div>
+                   <a href="http://172.16.0.33:8069/" class="btn btn-primary" style="background-color: #025EA0; color:white;">Finence Management System(FMS)</a>
+                </div>
+            </div>
+
+            
+               <!-- App 10 -->
+         <div class="col">
+                <div class="card app-card h-100 app-item" data-url="http://172.16.0.100:100/">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="app-icon  text-white me-3">
+                               <img src="imge/logo.jpg" style="height: 53px;border-radius: 10px;" alt="">
+                            </div>
+                            <h5 class="card-title mb-0"style="margin-right: 15px;">سیستم مدیریت سیم کارت ها </h5>
+                        </div>
+                        <p class="card-text">راپرور منظم عواید و توزیع سیم کارت ها </p>
+                        <div class="mt-3">
+                            <span class="ip-address">IP: 172.16.0.100</span>
+                            <br>
+                            <span class="ip-address">Port: 100</span>
+                        </div>
+                    </div>
+                   <a href="http://172.16.0.100:100/" class="btn btn-primary" style="background-color: #025EA0; color:white;">SIM Cart Management System(SCMS)</a>
+                </div>
+            </div>
+        <!-- Empty state (hidden by default) -->
+        <div class="text-center mt-5 d-none" id="noResults">
+            <i class="bi bi-search" style="font-size: 3rem;"></i>
+            <h3 class="mt-3">No applications found</h3>
+            <p class="text-muted">Try adjusting your search query</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Function to handle app clicks
+        document.querySelectorAll('.app-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const url = this.getAttribute('data-url');
+                window.location.href = url;
+            });
+        });
+
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('input', function() {
+            const searchText = this.value.toLowerCase();
+            const appItems = document.querySelectorAll('.col');
+            let visibleCount = 0;
+            
+            appItems.forEach(item => {
+                const appName = item.querySelector('.card-title').textContent.toLowerCase();
+                const appDesc = item.querySelector('.card-text').textContent.toLowerCase();
+                const ipAddress = item.querySelector('.ip-address').textContent.toLowerCase();
+                
+                if (appName.includes(searchText) || appDesc.includes(searchText) || ipAddress.includes(searchText)) {
+                    item.classList.remove('d-none');
+                    visibleCount++;
+                } else {
+                    item.classList.add('d-none');
+                }
+            });
+            
+            // Show/hide no results message
+            const noResults = document.getElementById('noResults');
+            if (visibleCount === 0 && searchText.length > 0) {
+                noResults.classList.remove('d-none');
+            } else {
+                noResults.classList.add('d-none');
+            }
+        });
+    </script>
+</body>
+</html>
