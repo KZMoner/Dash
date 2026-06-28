@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Afghan Post Dashboard</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap');
+
+:root{
+    --bg:#0d1117;
+    --card-bg:#161b22;
+    --card-border:#30363d;
+    --text:#e6edf3;
+    --text-dim:#8b949e;
+    --primary:#58a6ff;
+    --accent:#f78166;
+    --secondary:#FED208;
+    --header-bg-start:rgba(2,94,160,.85);
+    --header-bg-end:rgba(14,165,233,.8);
+    --mesh-1:rgba(88,166,255,.06);
+    --mesh-2:rgba(247,129,102,.04);
+    --item-hover:rgba(255,255,255,.04);
+    --item-border-hover:rgba(255,255,255,.06);
+    --pin-bg-hover:rgba(254,210,8,.1);
+    --pinned-section-bg:rgba(2,94,160,.08);
+    --pinned-section-border:rgba(2,94,160,.15);
+    --search-bg:rgba(255,255,255,.06);
+    --search-focus-bg:rgba(255,255,255,.12);
+    --search-placeholder:rgba(255,255,255,.4);
+    --corner-border:rgba(254,210,8,.2);
+    --particle:rgba(255,255,255,.3);
+    --particle-glow:rgba(255,255,255,.2);
+    --nav-bg:#161b22;
+    --nav-border:#30363d;
+    --empty-color:#8b949e;
+}
+
+[data-theme="light"]{
+    --bg:#f0f2f5;
+    --card-bg:#ffffff;
+    --card-border:#d0d7de;
+    --text:#1f2328;
+    --text-dim:#656d76;
+    --primary:#0969da;
+    --accent:#cf222e;
+    --secondary:#d4a00a;
+    --header-bg-start:rgba(2,94,160,.9);
+    --header-bg-end:rgba(14,165,233,.9);
+    --mesh-1:rgba(88,166,255,.08);
+    --mesh-2:rgba(247,129,102,.06);
+    --item-hover:rgba(0,0,0,.03);
+    --item-border-hover:rgba(0,0,0,.06);
+    --pin-bg-hover:rgba(212,160,10,.15);
+    --pinned-section-bg:rgba(2,94,160,.06);
+    --pinned-section-border:rgba(2,94,160,.12);
+    --search-bg:rgba(255,255,255,.2);
+    --search-focus-bg:rgba(255,255,255,.35);
+    --search-placeholder:rgba(255,255,255,.6);
+    --corner-border:rgba(254,210,8,.4);
+    --particle:rgba(255,255,255,.5);
+    --particle-glow:rgba(255,255,255,.3);
+    --nav-bg:#ffffff;
+    --nav-border:#d0d7de;
+    --empty-color:#656d76;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+html, body{
+    height:100vh;
+    overflow:hidden;
+    font-family:'Vazirmatn','Segoe UI',Tahoma,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    transition:background .3s, color .3s;
+}
+
+.bg-mesh{
+    position:fixed;
+    inset:0;
+    z-index:-1;
+    background:
+        radial-gradient(ellipse at 15% 20%, var(--mesh-1) 0%, transparent 50%),
+        radial-gradient(ellipse at 85% 80%, var(--mesh-2) 0%, transparent 50%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg) 100%);
+    transition:background .3s;
+}
+
+/* =========================
+   STATUS DOTS
+========================= */
+.status-dot{
+    position:absolute;
+    width:14px;
+    height:14px;
+    border-radius:50%;
+    border:2px solid rgba(255,255,255,.3);
+    box-shadow:0 0 8px currentColor;
+    z-index:10;
+    animation:dotPulse 2s infinite ease-in-out;
+}
+.status-dot.online{
+    background:#22c55e;
+    color:#22c55e;
+    top:8px;
+    left:8px;
+}
+.status-dot.offline{
+    background:#ef4444;
+    color:#ef4444;
+    top:8px;
+    right:8px;
+}
+@keyframes dotPulse{
+    0%,100%{ transform:scale(1); opacity:1; }
+    50%{ transform:scale(1.3); opacity:.7; }
+}
+[data-theme="light"] .status-dot{
+    border-color:rgba(0,0,0,.15);
+}
+
+/* =========================
+   SERVICE ITEM STATUS DOTS
+========================= */
+.service-item-status{
+    position:absolute;
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    top:8px;
+    left:8px;
+    border:1.5px solid var(--card-bg);
+    box-shadow:0 0 4px currentColor;
+    z-index:2;
+    animation:dotPulse 2s infinite ease-in-out;
+}
+.service-item-status.online{
+    background:#22c55e;
+    color:#22c55e;
+}
+.service-item-status.offline{
+    background:#ef4444;
+    color:#ef4444;
+}
+[data-theme="light"] .service-item-status{
+    border-color:var(--card-bg);
+}
+
+/* =========================
+   THEME TOGGLE
+========================= */
+.theme-toggle{
+    position:fixed;
+    top:20px;
+    left:20px;
+    z-index:1000;
+    width:42px;
+    height:42px;
+    border-radius:12px;
+    border:1px solid var(--card-border);
+    background:var(--card-bg);
+    color:var(--text);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:18px;
+    cursor:pointer;
+    transition:all .3s;
+    box-shadow:0 4px 15px rgba(0,0,0,.2);
+}
+.theme-toggle:hover{
+    transform:scale(1.1);
+    border-color:var(--primary);
+    box-shadow:0 0 20px rgba(88,166,255,.2);
+}
+
+/* =========================
+   HEADER
+========================= */
+.dashboard-header{
+    margin:12px auto 0;
+    border-radius:20px;
+    padding:0;
+    background:linear-gradient(135deg, var(--header-bg-start), var(--header-bg-end));
+    backdrop-filter:blur(20px);
+    color:white;
+    box-shadow:0 15px 40px rgba(2,94,160,.25), inset 0 1px 0 rgba(255,255,255,.1);
+    position:relative;
+    overflow:hidden;
+    flex-shrink:0;
+    max-width:1600px;
+    width:calc(100% - 24px);
+    display:flex;
+    align-items:center;
+    min-height:160px;
+    border:1px solid rgba(255,255,255,.08);
+    transition:background .3s;
+}
+.dashboard-header::before{
+    content:'';
+    position:absolute;
+    inset:0;
+    background:
+        radial-gradient(circle at 20% 50%, rgba(254,210,8,.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 50%, rgba(255,255,255,.04) 0%, transparent 50%);
+    pointer-events:none;
+}
+.header-particles{
+    position:absolute;
+    inset:0;
+    overflow:hidden;
+    pointer-events:none;
+}
+.header-particles span{
+    position:absolute;
+    width:3px;
+    height:3px;
+    background:var(--particle);
+    border-radius:50%;
+    animation:particleFloat 7s infinite ease-in-out;
+    box-shadow:0 0 8px var(--particle-glow);
+}
+.header-particles span:nth-child(1){ left:10%; top:20%; animation-delay:0s; }
+.header-particles span:nth-child(2){ left:25%; top:60%; animation-delay:1s; width:2px; height:2px; }
+.header-particles span:nth-child(3){ left:40%; top:30%; animation-delay:2s; }
+.header-particles span:nth-child(4){ left:60%; top:70%; animation-delay:3s; width:2px; height:2px; }
+.header-particles span:nth-child(5){ left:75%; top:25%; animation-delay:4s; }
+.header-particles span:nth-child(6){ left:85%; top:55%; animation-delay:5s; width:2px; height:2px; }
+.header-particles span:nth-child(7){ left:50%; top:80%; animation-delay:6s; width:2px; height:2px; }
+.header-particles span:nth-child(8){ left:15%; top:75%; animation-delay:7s; }
+@keyframes particleFloat{
+    0%,100%{ transform:translateY(0) scale(1); opacity:.15; }
+    50%{ transform:translateY(-20px) scale(1.2); opacity:.5; }
+}
+
+.header-content{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    width:100%;
+    padding:18px 35px;
+    position:relative;
+    z-index:2;
+    gap:25px;
+}
+.logo-wrapper{
+    position:relative;
+    flex-shrink:0;
+}
+
+/* LOGO COLOR FIX - Yellow #FED208 */
+.header-logo{
+    height:110px;
+    max-height:16vh;
+    width:auto;
+    object-fit:contain;
+    /* filter: brightness(0) saturate(100%) invert(77%) sepia(67%) saturate(538%) hue-rotate(359deg) brightness(105%) contrast(101%); */
+    transition:transform .4s cubic-bezier(.34,1.56,.64,1);
+    position:relative;
+    z-index:2;
+}
+.header-logo:hover{
+    transform:scale(1.08) rotate(-2deg);
+}
+.header-center{
+    flex:1;
+    text-align:center;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:5px;
+}
+.header-title{
+    font-size:2rem;
+    font-weight:900;
+    margin:0;
+    background:linear-gradient(90deg, #fff 0%, #fff 35%, #fff 55%, #fff 75%, #fff 100%);
+    background-size:300% auto;
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    background-clip:text;
+    animation:shimmer 4s linear infinite;
+    letter-spacing:1px;
+}
+@keyframes shimmer{
+    0%{ background-position:200% center; }
+    100%{ background-position:-200% center; }
+}
+.header-subtitle{
+    font-size:.85rem;
+    opacity:.7;
+    letter-spacing:3px;
+    text-transform:uppercase;
+    font-weight:500;
+    color:rgba(255,255,255,.75);
+}
+.title-line{
+    width:80px;
+    height:2px;
+    background:linear-gradient(90deg, transparent, var(--secondary), transparent);
+    border-radius:2px;
+    margin:4px auto;
+    position:relative;
+}
+.title-line::before,.title-line::after{
+    content:'';
+    position:absolute;
+    width:6px;
+    height:6px;
+    background:var(--secondary);
+    border-radius:50%;
+    top:50%;
+    transform:translateY(-50%);
+    box-shadow:0 0 8px var(--secondary);
+}
+.title-line::before{ left:0; }
+.title-line::after{ right:0; }
+.search-wrapper{
+    position:relative;
+    max-width:340px;
+    width:100%;
+    margin-top:8px;
+}
+.search-wrapper input{
+    border-radius:50px;
+    padding:10px 22px 10px 45px;
+    border:1.5px solid rgba(255,255,255,.12);
+    background:var(--search-bg);
+    backdrop-filter:blur(10px);
+    color:white;
+    font-size:13px;
+    width:100%;
+    transition:.3s;
+    font-family:inherit;
+}
+.search-wrapper input::placeholder{ color:var(--search-placeholder); }
+.search-wrapper input:focus{
+    background:var(--search-focus-bg);
+    outline:none;
+    border-color:rgba(254,210,8,.3);
+    box-shadow:0 0 20px rgba(254,210,8,.1);
+}
+.search-wrapper i{
+    position:absolute;
+    left:18px;
+    top:50%;
+    transform:translateY(-50%);
+    color:rgba(255,255,255,.4);
+    font-size:13px;
+}
+.corner-decor{
+    position:absolute;
+    width:40px;
+    height:40px;
+    border:1.5px solid var(--corner-border);
+    pointer-events:none;
+    z-index:3;
+    transition:border-color .3s;
+}
+.corner-decor.top-left{ top:10px; left:10px; border-right:none; border-bottom:none; border-top-left-radius:8px; }
+.corner-decor.top-right{ top:10px; right:10px; border-left:none; border-bottom:none; border-top-right-radius:8px; }
+.corner-decor.bottom-left{ bottom:10px; left:10px; border-right:none; border-top:none; border-bottom-left-radius:8px; }
+.corner-decor.bottom-right{ bottom:10px; right:10px; border-left:none; border-top:none; border-bottom-right-radius:8px; }
+
+/* =========================
+   MAIN
+========================= */
+.main-container{
+    display:flex;
+    flex-direction:column;
+    height:100vh;
+    padding-bottom:8px;
+    overflow:hidden;
+}
+.content-scroll{
+    flex:1;
+    overflow-y:hidden;
+    overflow-x:hidden;
+    padding:20px 12px;
+    scroll-behavior:smooth;
+    scrollbar-width:thin;
+    scrollbar-color:rgba(88,166,255,.3) transparent;
+}
+.content-scroll::-webkit-scrollbar{ width:5px; }
+.content-scroll::-webkit-scrollbar-track{ background:transparent; }
+.content-scroll::-webkit-scrollbar-thumb{ background:rgba(88,166,255,.3); border-radius:3px; }
+.categories-row::-webkit-scrollbar{ height:5px; }
+.categories-row::-webkit-scrollbar-track{ background:transparent; }
+.categories-row::-webkit-scrollbar-thumb{ background:rgba(88,166,255,.3); border-radius:3px; }
+
+/* =========================
+   CATEGORIES ROW
+========================= */
+.categories-row{
+    display:flex;
+    gap:35px;
+    max-width:1600px;
+    margin:0 auto;
+    width:100%;
+    align-items:stretch;
+    min-height:0;
+    overflow-x:auto;
+    overflow-y:hidden;
+    scrollbar-width:thin;
+    scrollbar-color:rgba(88,166,255,.3) transparent;
+    padding-bottom:8px;
+}
+
+.category-column{
+    flex:0 0 auto;
+    width:290px;
+    height:500px;
+    background:var(--card-bg);
+    border:1px solid var(--card-border);
+    border-radius:16px;
+    padding:16px 12px;
+    position:relative;
+    overflow:hidden;
+    opacity:0;
+    transform:translateY(20px);
+    animation:colEnter .5s ease forwards;
+    transition:background .3s, border-color .3s;
+    display:flex;
+    flex-direction:column;
+}
+.category-column:nth-child(1){ animation-delay:.05s; }
+.category-column:nth-child(2){ animation-delay:.1s; }
+.category-column:nth-child(3){ animation-delay:.15s; }
+.category-column:nth-child(4){ animation-delay:.2s; }
+.category-column:nth-child(5){ animation-delay:.25s; }
+.category-column:nth-child(6){ animation-delay:.3s; }
+.category-column:nth-child(7){ animation-delay:.35s; }
+
+@keyframes colEnter{
+    to{ opacity:1; transform:translateY(0); }
+}
+
+.category-column-header{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:14px;
+    padding:0 4px;
+    padding-bottom:10px;
+    border-bottom:1px solid var(--card-border);
+    transition:border-color .3s;
+    flex-shrink:0;
+}
+.category-column-icon{
+    width:32px;
+    height:32px;
+    border-radius:8px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:14px;
+    color:white;
+    background:linear-gradient(135deg, var(--primary), #79c0ff);
+    box-shadow:0 4px 12px rgba(88,166,255,.25);
+    transition:background .3s;
+}
+.category-column-title{
+    font-size:1rem;
+    font-weight:800;
+    color:var(--text);
+    margin:0;
+    flex:1;
+    transition:color .3s;
+}
+.category-column-menu{
+    color:var(--text-dim);
+    font-size:14px;
+    cursor:pointer;
+    padding:4px;
+    border-radius:6px;
+    transition:.2s;
+}
+.category-column-menu:hover{
+    background:rgba(128,128,128,.1);
+    color:var(--text);
+}
+
+/* Column body - scrollable */
+.category-column-body{
+    flex:1;
+    overflow-y:auto;
+    overflow-x:hidden;
+    scrollbar-width:thin;
+    scrollbar-color:rgba(88,166,255,.2) transparent;
+    padding-right:4px;
+    margin-right:-4px;
+    min-height:0;
+}
+.category-column-body::-webkit-scrollbar{ width:4px; }
+.category-column-body::-webkit-scrollbar-track{ background:transparent; }
+.category-column-body::-webkit-scrollbar-thumb{ background:rgba(88,166,255,.2); border-radius:2px; }
+
+/* =========================
+   SERVICE ITEM
+========================= */
+.service-item{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:10px 8px;
+    border-radius:10px;
+    margin-bottom:6px;
+    cursor:pointer;
+    transition:all .25s ease;
+    position:relative;
+    border:1px solid transparent;
+    text-decoration:none;
+    color:inherit;
+}
+.service-item:last-child{ margin-bottom:0; }
+.service-item:hover{
+    background:var(--item-hover);
+    border-color:var(--item-border-hover);
+    transform:translateX(-3px);
+}
+
+.service-item-icon{
+    width:36px;
+    height:36px;
+    border-radius:8px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:16px;
+    color:white;
+    flex-shrink:0;
+    position:relative;
+    overflow:hidden;
+}
+.service-item-icon::before{
+    content:'';
+    position:absolute;
+    inset:0;
+    background:linear-gradient(135deg, var(--item-color), var(--item-color-light));
+    border-radius:8px;
+}
+.service-item-icon i{
+    position:relative;
+    z-index:1;
+}
+
+.service-item-info{
+    flex:1;
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+    gap:1px;
+}
+.service-item-title{
+    font-weight:700;
+    font-size:.88rem;
+    color:var(--text);
+    line-height:1.3;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    transition:color .3s;
+}
+.service-item-desc{
+    font-size:.75rem;
+    color:var(--text-dim);
+    line-height:1.3;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    transition:color .3s;
+}
+
+.service-item-pin{
+    opacity:0;
+    transform:scale(.8);
+    transition:.2s;
+    color:var(--text-dim);
+    font-size:12px;
+    padding:6px;
+    border-radius:6px;
+    cursor:pointer;
+    border:none;
+    background:transparent;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    pointer-events:auto;
+    z-index:3;
+}
+.service-item:hover .service-item-pin{
+    opacity:1;
+    transform:scale(1);
+}
+.service-item-pin:hover{
+    color:var(--secondary);
+    background:var(--pin-bg-hover);
+}
+.service-item-pin.pinned{
+    opacity:1;
+    transform:scale(1);
+    color:var(--secondary);
+}
+
+/* =========================
+   PINNED SECTION
+========================= */
+.pinned-section{
+    max-width:1600px;
+    margin:0 auto 16px;
+    width:100%;
+    background:var(--pinned-section-bg);
+    border:1px solid var(--pinned-section-border);
+    border-radius:16px;
+    padding:16px;
+    display:none;
+    transition:background .3s, border-color .3s;
+}
+.pinned-section.visible{ display:block; animation:colEnter .4s ease; }
+.pinned-section-header{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:12px;
+}
+.pinned-section-icon{
+    width:32px;
+    height:32px;
+    border-radius:8px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:14px;
+    color:#0d1117;
+    background:linear-gradient(135deg, #FED208, #f59e0b);
+    box-shadow:0 4px 12px rgba(254,210,8,.2);
+}
+.pinned-section-title{
+    font-size:1rem;
+    font-weight:800;
+    color:var(--secondary);
+    margin:0;
+    flex:1;
+}
+.pinned-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));
+    gap:10px;
+}
+
+/* Toast */
+.pin-toast{
+    position:fixed;
+    top:20px;
+    right:20px;
+    z-index:9999;
+    background:linear-gradient(135deg, rgba(2,94,160,.9), rgba(14,165,233,.9));
+    backdrop-filter:blur(20px);
+    border:1px solid rgba(255,255,255,.15);
+    border-radius:14px;
+    padding:12px 20px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    box-shadow:0 10px 35px rgba(2,94,160,.3);
+    transform:translateX(150%);
+    transition:transform .5s cubic-bezier(.34,1.56,.64,1);
+    font-size:13px;
+    font-weight:600;
+    color:white;
+}
+.pin-toast.show{ transform:translateX(0); }
+.pin-toast i{ font-size:16px; color:#FED208; }
+.pin-toast .pin-name{ color:#FED208; font-weight:700; }
+
+/* Keyboard hint */
+.nav-hint{
+    position:fixed;
+    bottom:16px;
+    right:16px;
+    background:var(--nav-bg);
+    backdrop-filter:blur(20px);
+    padding:8px 16px;
+    border-radius:10px;
+    font-size:.75rem;
+    color:var(--text-dim);
+    box-shadow:0 4px 15px rgba(0,0,0,.3);
+    border:1px solid var(--nav-border);
+    z-index:100;
+    opacity:0;
+    transition:opacity .3s, background .3s, border-color .3s;
+}
+.main-container:hover .nav-hint{ opacity:1; }
+
+.empty-state{
+    text-align:center;
+    padding:30px 10px;
+    color:var(--empty-color);
+    font-size:.85rem;
+    transition:color .3s;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+@media (max-width:1400px){
+    .category-column{ min-width:200px; }
+    .header-logo{ height:90px; }
+    .header-title{ font-size:1.7rem; }
+}
+@media (max-width:768px){
+    .header-logo{ height:60px; }
+    .header-title{ font-size:1.2rem; }
+    .header-content{ padding:12px 18px; flex-direction:column; gap:10px; }
+    .header-subtitle{ font-size:.7rem; letter-spacing:2px; }
+    .dashboard-header{ min-height:auto; padding:10px 0; }
+    .search-wrapper{ max-width:260px; }
+    .corner-decor{ width:25px; height:25px; }
+    .category-column{ min-width:180px; max-width:240px; }
+    .theme-toggle{ top:10px; left:10px; width:36px; height:36px; font-size:16px; }
+}
+@media (prefers-reduced-motion:reduce){
+    .category-column, .header-particles span{ animation:none; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- BACKGROUND -->
+<div class="bg-mesh"></div>
+
+<!-- THEME TOGGLE -->
+<button class="theme-toggle" id="themeToggle" title="تغییر تم">
+    <i class="fas fa-moon" id="themeIcon"></i>
+</button>
+
+<!-- PIN TOAST -->
+<div class="pin-toast" id="pinToast">
+    <i class="fas fa-thumbtack"></i>
+    <span><span class="pin-name" id="pinToastName"></span> پین شد</span>
+</div>
+
+<div class="container-fluid main-container">
+
+    <!-- AWESOME HEADER -->
+    <div class="dashboard-header">
+        <div class="header-particles">
+            <span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span>
+        </div>
+        <div class="corner-decor top-left"></div>
+        <div class="corner-decor top-right"></div>
+        <div class="corner-decor bottom-left"></div>
+        <div class="corner-decor bottom-right"></div>
+
+        <div class="header-content">
+            <div class="logo-wrapper">
+                <img src="imge/Emirate.png" class="header-logo" alt="Emirate">
+            </div>
+            <div class="header-center">
+                <h2 class="header-title">سیستم های داخلی افغان پُست</h2>
+                <div class="title-line"></div>
+                <p class="header-subtitle">Afghan Post Internal Systems Dashboard</p>
+                <div class="search-wrapper">
+                    <i class="fas fa-search"></i>
+                    <input class="form-control" id="searchInput" placeholder="جستجوی سیستم ..." autocomplete="off">
+                </div>
+            </div>
+            <div class="logo-wrapper">
+                <img src="imge/AfghanPost_Logo 5.png" style="
+    filter: brightness(0) saturate(100%) invert(77%) sepia(67%) saturate(538%) hue-rotate(359deg) brightness(105%) contrast(101%);
+                    
+                    " class="header-logo" alt="Afghan Post">
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content-scroll" id="contentScroll">
+
+        <!-- PINNED -->
+        <div class="pinned-section" id="pinnedSection">
+            <div class="pinned-section-header">
+                <div class="pinned-section-icon"><i class="fas fa-thumbtack"></i></div>
+                <h3 class="pinned-section-title">پین شده ها</h3>
+            </div>
+            <div class="pinned-grid" id="pinnedGrid"></div>
+        </div>
+
+        <!-- CATEGORIES ROW -->
+        <div class="categories-row" id="categoriesRow"></div>
+
+    </div>
+
+    <div class="nav-hint">
+        <i class="fas fa-keyboard me-1"></i><kbd>/</kbd> جستجو &nbsp;|&nbsp; <kbd>Esc</kbd> پاک کردن
+    </div>
+
+</div>
+
+<script>
+   
+    const categories = [
+    {
+        id: 'postal',
+        title: 'سیستم های پُستی',
+        icon: 'fa-sharp-duotone fa-solid fa-envelope',
+        items: [
+            {
+                title: 'سیستم پُستی داخلی',
+                desc: 'سیستم آخذه، بسته بندی و توزیع مراسلات رسمی',
+                icon: 'fa-solid fa-signs-post',
+                color: '#d35400',
+                status: 'online',
+                ip: '172.16.0.100',
+                port: '84',
+                enName: 'Domestic Postal System (DPS)',
+                url: 'http://172.16.0.100:84/'
+            },
+            {
+                title: 'سیستم توزیع پُست بکس ها',
+                desc: 'سیستم توزیع پُست بکس ها در تمام کشور',
+                icon: 'fa-solid fa-envelope-open',
+                color: '#c0392b',
+                status: 'online',
+                ip: '172.16.0.100',
+                port: '200',
+                enName: 'PostBox Management System (PMS)',
+                url: 'http://172.16.0.100:200/'
+            },
+            {
+                title: 'سیستم کُد پُستی',
+                desc: 'مدیریت کُد و توزیع آدرس پُستی',
+                icon: 'fa-solid fa-location-dot',
+                color: '#2980b9',
+                status: 'online',
+                url: 'https://postalcode.afghanpost.gov.af',
+                enName: 'Postal Code & Addressing System (PCA)'
+            },
+            {
+                title: 'سیستم توزیع تا خانه',
+                desc: 'انتقال پُسته ها و اجناس درب منزل',
+                icon: 'fa-solid fa-route',
+                color: '#16a085',
+                status: 'online',
+                ip: '172.16.0.100',
+                port: '500',
+                enName: 'Home Delivery System (HMS)',
+                url: 'http://172.16.0.100:500/'
+            },
+            {
+                title: 'پاسپورت',
+                desc: 'مدیریت و پیگیری درخواست های پاسپورت',
+                icon: 'fa-solid fa-passport',
+                color: '#8e44ad',
+                status: 'online',
+                ip: '17.30.0.0',
+                port: '175309',
+                enName: 'Passport Management System (PMS)',
+                url: 'http://172.16.0.17:3000/'
+            },
+            {
+                title: 'سیستم انتقالات',
+                desc: 'ارسال و دریافت پُسته های شهری و ولایتی',
+                icon: 'fa-solid fa-truck-fast',
+                color: '#e67e22',
+                status: 'online',
+                enName: 'Transfer Management System (TMS)',
+                 url: 'https://172.16.0.17:5364/'
+            }
+        ]
+    },
+    {
+        id: 'org',
+        title: 'سیستم های مدیریتی',
+        icon: 'fa-solid fa-building',
+        items: [
+            {
+                title: 'سیستم منابع بشری',
+                desc: 'سیستم مدیریت منابع انسانی',
+                icon: 'fa-solid fa-users',
+                color: '#3498db',
+                status: 'online',
+                ip: '10.0.x.x',
+                enName: 'Human Resource Management System (HRMS)',
+                url: 'http://172.16.0.100/'
+            },
+            {
+                title: 'سیستم مالی و عملیاتی ',
+                desc: 'سیستم مدیریت حسابات مالی افغان پُست',
+                icon: 'fa-solid fa-money-bill-wave',
+                color: '#27ae60',
+                status: 'online',
+                ip: '172.16.0.33',
+                port: '8069',
+                enName: 'Financial Management System (FMS)',
+                url: 'http://172.16.0.33:8069/'
+            },
+            {
+                title: 'کال سنتر ',
+                desc: 'مدیریت تماس ها و خدمات مشتریان',
+                icon: 'fa-solid fa-headset',
+                color: '#e67e22',
+                status: 'online',
+                url: 'https://callcenter.afghanpost.gov.af/',
+                enName: 'Call Center System (CCS)'
+            },
+            {
+                title: 'سیستم کدام داری',
+                desc: 'اجرای تمام پروسه های کدام داری',
+                icon: 'fa-solid fa-warehouse',
+                color: '#2c3e50',
+                status: 'online',
+                ip: '10.0.0.0',
+                enName: 'Silo Management System (SILO)',
+                url: 'http://172.16.0./'
+
+            },
+            {
+                title: 'سیستم شماره های داخلی سیسکو',
+                desc: 'لیست شماره های داخلی سیسکو',
+                icon: 'fa-solid fa-phone',
+                color: '#7f8c8d',
+                status: 'online',
+                ip: '172.16.0.100',
+                port: '900',
+                enName: 'Internal Contact System (ICS)',
+                url: 'http://172.16.0.100:900/'
+            },
+            {
+                title: 'سیستم حاضری الکترونیکی',
+                desc: 'مدیریت حاضری کارمندان شرکت امارت افغان پُست',
+                icon: 'fa-solid fa-fingerprint',
+                color: '#f1c40f',
+                status: 'online',
+                ip: '172.16.0.100',
+                port: '9000',
+                enName: 'Electronic Attendance System (EAS)',
+                url: 'http://172.16.0.100:9000/'
+            },
+            {
+                title: 'سیستم مدیریت سیم کارت ها',
+                desc: 'سیستم مدیریت توزیع و راجستر سیم کارت های شبکه های مخابراتی',
+                icon: 'fa-solid fa-sim-card',
+                color: '#e67e22',
+                status: 'online',
+                ip: '172.16.0.100',
+                port: '100',
+                enName: 'SIM Card Management System (SIM CSS)',
+                url: 'http://172.16.0.100:100/'
+            },
+            {
+                title: 'سیستم تنظیم اسناد',
+                desc: 'سیستم مدیریت اسناد (مکتوب، پیشنهاد، استعلام)',
+                icon: 'fa-solid fa-file-lines',
+                color: '#9b59b6',
+                status: 'online',
+                ip: '172.16.0.100',
+                port: '520',
+                enName: 'Document Management System (DMS)',
+                url: 'http://172.16.0.100:520/'
+            }
+        ]
+    },
+    {
+        id: 'monitoring',
+        title: 'نظارت بر سیستم',
+        icon: 'fa-solid fa-server',
+        items: [
+            {
+                title: 'Zabbix',
+                desc: 'نظارت بر شبکه و سرور',
+                icon: 'fa-solid fa-network-wired',
+                color: '#d35400',
+                status: 'online',
+                ip: '16.30.0',
+                enName: 'Network Monitoring System (ZABBIX)',
+                url: 'http://172.16.0.16:3000/'
+
+            },
+            {
+                title: 'Monitoring',
+                desc: 'داشبورد نظارت بر سیستم',
+                icon: 'fa-solid fa-desktop',
+                color: '#16a085',
+                status: 'online',
+                ip: '148.3001',
+                enName: 'System Monitoring Dashboard (MON)',
+                url: 'http://172.16.0.14:3001/'
+
+            },
+            {
+                title: 'CoreAPS Passport',
+                desc: 'سرور برنامه اصلی و صف پیام',
+                icon: 'fa-solid fa-server',
+                color: '#2980b9',
+                status: 'online',
+                ip: '100.153.63.7',
+                enName: 'Core Application & Message Queue (APS)',
+                 url: 'http://172.16.0.100:5363/'
+            },
+            {
+                title: 'Grafana',
+                desc: 'داشبورد های داده',
+                icon: 'fa-solid fa-chart-pie',
+                color: '#e67e22',
+                status: 'online',
+                ip: '16.30.30',
+                enName: 'Data Visualization System (GRAFANA)',
+                 url: 'http://172.16.0.16:3030/'
+
+            }
+        ]
+    },
+    {
+        id: 'devops',
+        title: 'تکنالوژی برای هاستینگ',
+        icon: 'fa-solid fa-rocket',
+        items: [
+            {
+                title: 'DokPloy',
+                desc: 'پلتفرم استقرار',
+                icon: 'fa-solid fa-ship',
+                color: '#e74c3c',
+                status: 'online',
+                ip: '211.3000',
+                enName: 'Deployment Platform (DOKPLOY)',
+                 url: 'http://172.16.0.21:3000/'
+
+            },
+            {
+                title: 'oPen Project',
+                desc: 'پروژه تست نفوذ',
+                icon: 'fa-solid fa-shield-halved',
+                color: '#c0392b',
+                status: 'online',
+                ip: '231.8888',
+                enName: 'Penetration Testing Project (PEN)',
+                 url: 'http://172.16.0.23:8888/'
+
+
+            },
+            {
+                title: 'Gitea',
+                desc: 'مدیریت SSL و فایروال',
+                icon: 'fa-solid fa-lock',
+                color: '#8e44ad',
+                status: 'online',
+                note: 'SSL > FW',
+                enName: 'SSL & Firewall Management (INV)',
+                 url: 'http://172.16.0.21:3001/'
+
+            }
+        ]
+    },
+    {
+        id: 'backup',
+        title: 'سیستم های پشتیبان',
+        icon: 'fa-solid fa-database',
+        items: [
+            {
+                title: 'PostgreSQL Backup',
+                desc: 'سیستم پشتیبان گیری پایگاه داده',
+                icon: 'fa-solid fa-database',
+                color: '#336791',
+                status: 'online',
+                ip: '10.80.85',
+                enName: 'Database Backup System (PG-BKP)',
+                 url: 'http://172.16.0.14:8085/'
+
+            },
+            {
+                title: 'System Backup',
+                desc: 'پشتیبان گیری کامل سیستم',
+                icon: 'fa-solid fa-hdd',
+                color: '#2c3e50',
+                status: 'online',
+                ip: '10.197.98',
+                enName: 'Full System Backup (SYS-BKP)',
+                 url: 'http://172.16.0.14:9898/'
+
+            }
+        ]
+    }
+];
+
+// =====================
+// STATE
+// =====================
+let pinnedIds = [];
+try {
+    const stored = localStorage.getItem('afghanPostPinned');
+    if (stored) {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed)) pinnedIds = parsed;
+    }
+} catch(e) {
+    pinnedIds = [];
+}
+
+let currentTheme = 'dark';
+try {
+    const storedTheme = localStorage.getItem('afghanPostTheme');
+    if (storedTheme) currentTheme = storedTheme;
+} catch(e) {}
+
+function adjustColor(hex, percent) {
+    const num = parseInt(hex.replace('#', ''), 16);
+    const amt = Math.round(2.55 * percent);
+    const R = (num >> 16) + amt;
+    const G = ((num >> 8) & 0x00FF) + amt;
+    const B = (num & 0x0000FF) + amt;
+    return '#' + (0x1000000 +
+        (R < 255 ? (R < 1 ? 0 : R) : 255) * 0x10000 +
+        (G < 255 ? (G < 1 ? 0 : G) : 255) * 0x100 +
+        (B < 255 ? (B < 1 ? 0 : B) : 255)
+    ).toString(16).slice(1);
+}
+
+function getSystemUrl(item) {
+    if (item.url) return item.url;
+    if (item.ip && item.port) {
+        return 'http://' + item.ip + ':' + item.port + '/';
+    }
+    return null;
+}
+
+function savePins() {
+    try {
+        localStorage.setItem('afghanPostPinned', JSON.stringify(pinnedIds));
+    } catch(e) {}
+}
+
+function saveTheme() {
+    try {
+        localStorage.setItem('afghanPostTheme', currentTheme);
+    } catch(e) {}
+}
+
+// =====================
+// THEME
+// =====================
+function applyTheme() {
+    document.documentElement.setAttribute('data-theme', currentTheme);
+    const icon = document.getElementById('themeIcon');
+    if (icon) {
+        icon.className = currentTheme === 'dark' ? 'fas fa-moon' : 'fas fa-sun';
+    }
+}
+
+function toggleTheme() {
+    currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    applyTheme();
+    saveTheme();
+}
+
+document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+applyTheme();
+
+// =====================
+// RENDER ITEM
+// =====================
+function renderItem(item, catId, index) {
+    const id = catId + '-' + index;
+    const isPinnedState = pinnedIds.indexOf(id) !== -1;
+    const pinClass = isPinnedState ? 'pinned' : '';
+    const pinTitle = isPinnedState ? 'حذف از پین' : 'پین کردن';
+    const lightColor = adjustColor(item.color, 40);
+    const statusClass = item.status === 'online' ? 'online' : 'offline';
+    const statusTitle = item.status === 'online' ? 'Online' : 'Offline';
+    const url = getSystemUrl(item);
+    const hrefAttr = url ? 'href="' + url + '" target="_blank"' : '';
+    const tagName = url ? 'a' : 'div';
+
+    return '<' + tagName + ' class="service-item" ' + hrefAttr + ' data-id="' + id + '" data-title="' + item.title + '" data-desc="' + item.desc + '">' +
+        '<div class="service-item-status ' + statusClass + '" title="' + statusTitle + '"></div>' +
+        '<div class="service-item-icon" style="--item-color:' + item.color + ';--item-color-light:' + lightColor + ';">' +
+            '<i class="fas ' + item.icon + '"></i>' +
+        '</div>' +
+        '<div class="service-item-info">' +
+            '<div class="service-item-title">' + item.title + '</div>' +
+            '<div class="service-item-desc">' + item.desc + '</div>' +
+        '</div>' +
+        '<button type="button" class="service-item-pin ' + pinClass + '" title="' + pinTitle + '" data-pin-id="' + id + '" data-pin-name="' + item.title + '">' +
+            '<i class="fas fa-thumbtack"></i>' +
+        '</button>' +
+    '</' + tagName + '>';
+}
+
+// =====================
+// RENDER ALL
+// =====================
+function renderAll() {
+    renderPinned();
+    renderCategories();
+}
+
+function renderCategories() {
+    const row = document.getElementById('categoriesRow');
+    row.innerHTML = '';
+
+    categories.forEach(function(cat) {
+        const col = document.createElement('div');
+        col.className = 'category-column';
+        col.dataset.category = cat.id;
+
+        const filteredItems = [];
+        cat.items.forEach(function(item, idx) {
+            const id = cat.id + '-' + idx;
+            if (pinnedIds.indexOf(id) === -1) {
+                filteredItems.push({ item: item, idx: idx });
+            }
+        });
+
+        if (filteredItems.length === 0 && cat.items.length > 0) {
+            col.style.display = 'none';
+        }
+
+        let itemsHtml = '';
+        filteredItems.forEach(function(obj) {
+            itemsHtml += renderItem(obj.item, cat.id, obj.idx);
+        });
+
+        col.innerHTML =
+            '<div class="category-column-header">' +
+                '<div class="category-column-icon"><i class="fas ' + cat.icon + '"></i></div>' +
+                '<h3 class="category-column-title">' + cat.title + '</h3>' +
+                '<div class="category-column-menu"><i class="fas fa-ellipsis-v"></i></div>' +
+            '</div>' +
+            '<div class="category-column-body">' +
+                (itemsHtml || '<div class="empty-state">همه موارد پین شده اند</div>') +
+            '</div>';
+
+        row.appendChild(col);
+    });
+}
+
+function renderPinned() {
+    const section = document.getElementById('pinnedSection');
+    const grid = document.getElementById('pinnedGrid');
+
+    const pinnedItems = [];
+    categories.forEach(function(cat) {
+        cat.items.forEach(function(item, idx) {
+            const id = cat.id + '-' + idx;
+            if (pinnedIds.indexOf(id) !== -1) {
+                pinnedItems.push({ item: item, catId: cat.id, idx: idx });
+            }
+        });
+    });
+
+    if (pinnedItems.length === 0) {
+        section.classList.remove('visible');
+        return;
+    }
+
+    section.classList.add('visible');
+
+    let html = '';
+    pinnedItems.forEach(function(obj) {
+        html += renderItem(obj.item, obj.catId, obj.idx);
+    });
+    grid.innerHTML = html;
+}
+
+// =====================
+// PIN HANDLER (EVENT DELEGATION)
+// =====================
+var contentScroll = document.getElementById('contentScroll');
+
+contentScroll.addEventListener('click', function(e) {
+    var target = e.target;
+    var btn = null;
+
+    for (var i = 0; i < 4; i++) {
+        if (!target) break;
+        if (target.classList && target.classList.contains('service-item-pin')) {
+            btn = target;
+            break;
+        }
+        target = target.parentElement;
+    }
+
+    if (!btn) return;
+
+    e.preventDefault();
+    e.stopPropagation();
+
+    var id = btn.getAttribute('data-pin-id');
+    var name = btn.getAttribute('data-pin-name');
+    if (!id || !name) return;
+
+    var index = pinnedIds.indexOf(id);
+    if (index > -1) {
+        pinnedIds.splice(index, 1);
+        showToast(name + ' از پین حذف شد', false);
+    } else {
+        pinnedIds.push(id);
+        showToast(name, true);
+    }
+    savePins();
+    renderAll();
+});
+
+function showToast(name, isPin) {
+    var toast = document.getElementById('pinToast');
+    var toastName = document.getElementById('pinToastName');
+
+    if (!toast || !toastName) {
+        console.error('Toast elements not found');
+        return;
+    }
+
+    toastName.textContent = name;
+    if (isPin) {
+        toast.innerHTML = '<i class="fas fa-thumbtack"></i><span><span class="pin-name">' + name + '</span> پین شد</span>';
+    } else {
+        toast.innerHTML = '<i class="fas fa-times"></i><span><span class="pin-name">' + name + '</span> از پین حذف شد</span>';
+    }
+    toast.classList.add('show');
+    setTimeout(function() {
+        toast.classList.remove('show');
+    }, 2500);
+}
+
+// =====================
+// SEARCH
+// =====================
+var searchInput = document.getElementById('searchInput');
+
+searchInput.addEventListener('input', function(e) {
+    var term = e.target.value.toLowerCase().trim();
+    var allItems = document.querySelectorAll('.service-item');
+    var allCols = document.querySelectorAll('.category-column');
+
+    if (!term) {
+        allItems.forEach(function(item) { item.style.display = ''; });
+        allCols.forEach(function(col) { col.style.display = ''; });
+        return;
+    }
+
+    allCols.forEach(function(col) {
+        var items = col.querySelectorAll('.service-item');
+        var hasVisible = false;
+        items.forEach(function(item) {
+            var title = (item.dataset.title || '').toLowerCase();
+            var desc = (item.dataset.desc || '').toLowerCase();
+            if (title.indexOf(term) !== -1 || desc.indexOf(term) !== -1) {
+                item.style.display = '';
+                hasVisible = true;
+            } else {
+                item.style.display = 'none';
+            }
+        });
+        col.style.display = hasVisible ? '' : 'none';
+    });
+});
+
+searchInput.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        searchInput.value = '';
+        searchInput.dispatchEvent(new Event('input'));
+        searchInput.blur();
+    }
+});
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === '/' && document.activeElement !== searchInput) {
+        e.preventDefault();
+        searchInput.focus();
+    }
+});
+
+// =====================
+// INIT
+// =====================
+renderAll();
+</script>
+
+</body>
+</html>

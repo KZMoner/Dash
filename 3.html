@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Afghan Post Dashboard</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap');
+
+:root{
+    --primary:#025EA0;
+    --secondary:#FED208;
+    --accent:#0ea5e9;
+    --dark:#0b0f19;
+    --card-bg:#161b2e;
+    --card-border:#2a3050;
+    --text:#e2e8f0;
+    --text-dim:#94a3b8;
+    --glass:rgba(22,27,46,.85);
+    --glow-primary:0 0 20px rgba(2,94,160,.4);
+    --glow-secondary:0 0 20px rgba(254,210,8,.3);
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+html, body{
+    height:100vh;
+    overflow:hidden;
+    font-family:'Vazirmatn','Segoe UI',Tahoma,sans-serif;
+    background:var(--dark);
+    color:var(--text);
+}
+
+/* =========================
+   ANIMATED MESH BACKGROUND
+========================= */
+.bg-mesh{
+    position:fixed;
+    inset:0;
+    z-index:-2;
+    background:
+        radial-gradient(ellipse at 20% 20%, rgba(2,94,160,.15) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 80%, rgba(254,210,8,.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 50%, rgba(14,165,233,.06) 0%, transparent 60%),
+        linear-gradient(180deg, #0b0f19 0%, #0f1525 50%, #0b0f19 100%);
+}
+.bg-mesh::before{
+    content:'';
+    position:absolute;
+    inset:0;
+    background-image:
+        linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+    background-size:60px 60px;
+    mask-image:radial-gradient(ellipse at center, black 40%, transparent 80%);
+}
+
+/* Floating orbs */
+.orb{
+    position:fixed;
+    border-radius:50%;
+    filter:blur(80px);
+    opacity:.4;
+    z-index:-1;
+    pointer-events:none;
+}
+.orb-1{ width:400px;height:400px;background:rgba(2,94,160,.3);top:-100px;left:-100px;animation:orbFloat1 20s infinite ease-in-out; }
+.orb-2{ width:350px;height:350px;background:rgba(254,210,8,.15);bottom:-50px;right:-50px;animation:orbFloat2 25s infinite ease-in-out; }
+.orb-3{ width:300px;height:300px;background:rgba(14,165,233,.2);top:40%;left:60%;animation:orbFloat3 18s infinite ease-in-out; }
+
+@keyframes orbFloat1{
+    0%,100%{ transform:translate(0,0) scale(1); }
+    33%{ transform:translate(50px,30px) scale(1.1); }
+    66%{ transform:translate(-30px,50px) scale(.9); }
+}
+@keyframes orbFloat2{
+    0%,100%{ transform:translate(0,0) scale(1); }
+    33%{ transform:translate(-40px,-20px) scale(1.15); }
+    66%{ transform:translate(20px,-40px) scale(.95); }
+}
+@keyframes orbFloat3{
+    0%,100%{ transform:translate(0,0) scale(1); }
+    50%{ transform:translate(-60px,20px) scale(1.1); }
+}
+
+/* =========================
+   PINNED TOAST NOTIFICATION
+========================= */
+.pin-toast{
+    position:fixed;
+    top:20px;
+    right:20px;
+    z-index:9999;
+    background:linear-gradient(135deg, rgba(2,94,160,.9), rgba(14,165,233,.9));
+    backdrop-filter:blur(20px);
+    border:1px solid rgba(255,255,255,.15);
+    border-radius:16px;
+    padding:14px 22px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    box-shadow:0 10px 40px rgba(2,94,160,.3), var(--glow-primary);
+    transform:translateX(150%);
+    transition:transform .5s cubic-bezier(.34,1.56,.64,1);
+    font-size:14px;
+    font-weight:600;
+}
+.pin-toast.show{ transform:translateX(0); }
+.pin-toast i{ font-size:18px; color:var(--secondary); }
+.pin-toast .pin-name{ color:var(--secondary); }
+
+/* =========================
+   AWESOME HEADER
+========================= */
+.dashboard-header{
+    margin:12px auto 0;
+    border-radius:24px;
+    padding:0;
+    background:linear-gradient(135deg, rgba(2,94,160,.9), rgba(14,165,233,.85));
+    backdrop-filter:blur(20px);
+    color:white;
+    box-shadow:0 15px 50px rgba(2,94,160,.3), inset 0 1px 0 rgba(255,255,255,.1);
+    position:relative;
+    overflow:hidden;
+    flex-shrink:0;
+    max-width:1600px;
+    width:calc(100% - 30px);
+    display:flex;
+    align-items:center;
+    min-height:180px;
+    border:1px solid rgba(255,255,255,.1);
+}
+
+/* Animated gradient overlay */
+.dashboard-header::before{
+    content:'';
+    position:absolute;
+    inset:0;
+    background:
+        radial-gradient(circle at 20% 50%, rgba(254,210,8,.12) 0%, transparent 50%),
+        radial-gradient(circle at 80% 50%, rgba(255,255,255,.05) 0%, transparent 50%);
+    pointer-events:none;
+}
+
+/* Scanline effect */
+.dashboard-header::after{
+    content:'';
+    position:absolute;
+    inset:0;
+    background:repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(255,255,255,.02) 2px,
+        rgba(255,255,255,.02) 4px
+    );
+    pointer-events:none;
+}
+
+/* Floating particles */
+.header-particles{
+    position:absolute;
+    inset:0;
+    overflow:hidden;
+    pointer-events:none;
+}
+.header-particles span{
+    position:absolute;
+    width:4px;
+    height:4px;
+    background:rgba(255,255,255,.4);
+    border-radius:50%;
+    animation:particleFloat 6s infinite ease-in-out;
+    box-shadow:0 0 10px rgba(255,255,255,.3);
+}
+.header-particles span:nth-child(1){ left:10%; top:20%; animation-delay:0s; }
+.header-particles span:nth-child(2){ left:25%; top:60%; animation-delay:.8s; width:3px; height:3px; }
+.header-particles span:nth-child(3){ left:40%; top:30%; animation-delay:1.6s; }
+.header-particles span:nth-child(4){ left:60%; top:70%; animation-delay:2.4s; width:2px; height:2px; }
+.header-particles span:nth-child(5){ left:75%; top:25%; animation-delay:3.2s; }
+.header-particles span:nth-child(6){ left:85%; top:55%; animation-delay:4s; width:3px; height:3px; }
+.header-particles span:nth-child(7){ left:50%; top:80%; animation-delay:4.8s; width:2px; height:2px; }
+.header-particles span:nth-child(8){ left:15%; top:75%; animation-delay:5.6s; }
+@keyframes particleFloat{
+    0%,100%{ transform:translateY(0) scale(1); opacity:.2; }
+    50%{ transform:translateY(-25px) scale(1.3); opacity:.7; }
+}
+
+/* Header content */
+.header-content{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    width:100%;
+    padding:20px 40px;
+    position:relative;
+    z-index:2;
+    gap:30px;
+}
+
+/* Logo with glow ring */
+.logo-wrapper{
+    position:relative;
+    flex-shrink:0;
+}
+.logo-wrapper::before{
+    content:'';
+    position:absolute;
+    inset:-20px;
+    background:radial-gradient(circle, rgba(254,210,8,.25) 0%, transparent 70%);
+    border-radius:50%;
+    animation:pulseGlow 4s infinite ease-in-out;
+}
+.logo-wrapper::after{
+    content:'';
+    position:absolute;
+    inset:-10px;
+    border:2px solid rgba(254,210,8,.2);
+    border-radius:50%;
+    animation:rotateRing 10s linear infinite;
+    border-top-color:rgba(254,210,8,.6);
+    border-bottom-color:rgba(254,210,8,.6);
+}
+@keyframes rotateRing{
+    0%{ transform:rotate(0deg); }
+    100%{ transform:rotate(360deg); }
+}
+@keyframes pulseGlow{
+    0%,100%{ transform:scale(1); opacity:.5; }
+    50%{ transform:scale(1.15); opacity:1; }
+}
+
+.header-logo{
+    height:130px;
+    max-height:18vh;
+    width:auto;
+    object-fit:contain;
+    filter:drop-shadow(0 4px 15px rgba(0,0,0,.4));
+    transition:transform .4s cubic-bezier(.34,1.56,.64,1);
+    position:relative;
+    z-index:2;
+}
+.header-logo:hover{
+    transform:scale(1.1) rotate(-2deg);
+}
+
+/* Center title */
+.header-center{
+    flex:1;
+    text-align:center;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+}
+
+.header-title{
+    font-size:2.4rem;
+    font-weight:900;
+    margin:0;
+    background:linear-gradient(90deg, #fff 0%, #FED208 30%, #fff 50%, #FED208 70%, #fff 100%);
+    background-size:300% auto;
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    background-clip:text;
+    animation:shimmer 4s linear infinite;
+    letter-spacing:2px;
+    text-shadow:none;
+}
+@keyframes shimmer{
+    0%{ background-position:200% center; }
+    100%{ background-position:-200% center; }
+}
+
+.header-subtitle{
+    font-size:.95rem;
+    opacity:.75;
+    letter-spacing:4px;
+    text-transform:uppercase;
+    font-weight:500;
+    color:rgba(255,255,255,.8);
+}
+
+.title-line{
+    width:100px;
+    height:2px;
+    background:linear-gradient(90deg, transparent, var(--secondary), transparent);
+    border-radius:2px;
+    margin:6px auto;
+    position:relative;
+}
+.title-line::before,
+.title-line::after{
+    content:'';
+    position:absolute;
+    width:8px;
+    height:8px;
+    background:var(--secondary);
+    border-radius:50%;
+    top:50%;
+    transform:translateY(-50%);
+    box-shadow:0 0 10px var(--secondary);
+}
+.title-line::before{ left:0; }
+.title-line::after{ right:0; }
+
+/* Search */
+.search-wrapper{
+    position:relative;
+    max-width:380px;
+    width:100%;
+    margin-top:10px;
+}
+.search-wrapper input{
+    border-radius:50px;
+    padding:12px 25px 12px 50px;
+    border:2px solid rgba(255,255,255,.15);
+    background:rgba(255,255,255,.08);
+    backdrop-filter:blur(10px);
+    color:white;
+    font-size:14px;
+    width:100%;
+    transition:.3s;
+    font-family:inherit;
+}
+.search-wrapper input::placeholder{ color:rgba(255,255,255,.5); }
+.search-wrapper input:focus{
+    background:rgba(255,255,255,.15);
+    outline:none;
+    border-color:rgba(254,210,8,.4);
+    box-shadow:0 0 30px rgba(254,210,8,.15), inset 0 1px 0 rgba(255,255,255,.1);
+}
+.search-wrapper i{
+    position:absolute;
+    left:20px;
+    top:50%;
+    transform:translateY(-50%);
+    color:rgba(255,255,255,.5);
+    font-size:14px;
+}
+
+/* Corner decorations */
+.corner-decor{
+    position:absolute;
+    width:50px;
+    height:50px;
+    border:2px solid rgba(254,210,8,.25);
+    pointer-events:none;
+    z-index:3;
+}
+.corner-decor.top-left{ top:12px; left:12px; border-right:none; border-bottom:none; border-top-left-radius:10px; }
+.corner-decor.top-right{ top:12px; right:12px; border-left:none; border-bottom:none; border-top-right-radius:10px; }
+.corner-decor.bottom-left{ bottom:12px; left:12px; border-right:none; border-top:none; border-bottom-left-radius:10px; }
+.corner-decor.bottom-right{ bottom:12px; right:12px; border-left:none; border-top:none; border-bottom-right-radius:10px; }
+
+/* =========================
+   CATEGORY SECTIONS
+========================= */
+.main-container{
+    display:flex;
+    flex-direction:column;
+    height:100vh;
+    padding-bottom:10px;
+    overflow:hidden;
+}
+
+.content-scroll{
+    flex:1;
+    overflow-y:auto;
+    overflow-x:hidden;
+    padding:20px 15px;
+    scroll-behavior:smooth;
+    scrollbar-width:thin;
+    scrollbar-color:rgba(2,94,160,.5) transparent;
+}
+.content-scroll::-webkit-scrollbar{ width:6px; }
+.content-scroll::-webkit-scrollbar-track{ background:transparent; }
+.content-scroll::-webkit-scrollbar-thumb{ background:rgba(2,94,160,.5); border-radius:3px; }
+
+.category-section{
+    max-width:1600px;
+    margin:0 auto 30px;
+    width:100%;
+    opacity:0;
+    transform:translateY(30px);
+    animation:sectionEnter .6s ease forwards;
+}
+.category-section:nth-child(1){ animation-delay:.1s; }
+.category-section:nth-child(2){ animation-delay:.2s; }
+.category-section:nth-child(3){ animation-delay:.3s; }
+.category-section:nth-child(4){ animation-delay:.4s; }
+.category-section:nth-child(5){ animation-delay:.5s; }
+
+@keyframes sectionEnter{
+    to{ opacity:1; transform:translateY(0); }
+}
+
+.category-header{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:16px;
+    padding:0 5px;
+}
+.category-icon{
+    width:36px;
+    height:36px;
+    border-radius:10px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:16px;
+    color:white;
+    background:linear-gradient(135deg, var(--primary), var(--accent));
+    box-shadow:0 4px 15px rgba(2,94,160,.3);
+}
+.category-title{
+    font-size:1.1rem;
+    font-weight:800;
+    color:var(--text);
+    margin:0;
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+.category-count{
+    font-size:.75rem;
+    font-weight:600;
+    color:var(--text-dim);
+    background:rgba(255,255,255,.05);
+    padding:3px 10px;
+    border-radius:20px;
+    border:1px solid rgba(255,255,255,.08);
+}
+
+/* =========================
+   SERVICE CARDS GRID
+========================= */
+.services-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));
+    gap:16px;
+}
+
+.service-card{
+    background:var(--card-bg);
+    border:1px solid var(--card-border);
+    border-radius:16px;
+    padding:18px;
+    position:relative;
+    transition:all .4s cubic-bezier(.25,.8,.25,1);
+    cursor:pointer;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    opacity:0;
+    transform:translateY(20px) scale(.95);
+    animation:cardEnter .5s cubic-bezier(.34,1.56,.64,1) forwards;
+}
+
+@keyframes cardEnter{
+    to{ opacity:1; transform:translateY(0) scale(1); }
+}
+
+.service-card::before{
+    content:'';
+    position:absolute;
+    top:0;
+    left:0;
+    right:0;
+    height:3px;
+    background:linear-gradient(90deg, var(--primary), var(--accent));
+    opacity:0;
+    transition:.3s;
+}
+.service-card:hover::before{ opacity:1; }
+
+.service-card:hover{
+    transform:translateY(-4px) scale(1.02);
+    border-color:rgba(2,94,160,.4);
+    box-shadow:0 20px 40px rgba(0,0,0,.4), var(--glow-primary);
+}
+
+/* Card top bar */
+.card-top{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:10px;
+}
+
+.card-icon-box{
+    width:44px;
+    height:44px;
+    border-radius:12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:20px;
+    color:white;
+    background:linear-gradient(135deg, var(--primary), var(--accent));
+    box-shadow:0 6px 16px rgba(2,94,160,.3);
+    transition:.4s cubic-bezier(.34,1.56,.64,1);
+    flex-shrink:0;
+}
+.service-card:hover .card-icon-box{
+    transform:rotate(-6deg) scale(1.1);
+    box-shadow:0 10px 25px rgba(2,94,160,.4);
+}
+
+.card-actions{
+    display:flex;
+    gap:6px;
+    opacity:0;
+    transform:translateY(-5px);
+    transition:.3s;
+}
+.service-card:hover .card-actions{
+    opacity:1;
+    transform:translateY(0);
+}
+
+.action-btn{
+    width:30px;
+    height:30px;
+    border-radius:8px;
+    border:1px solid rgba(255,255,255,.1);
+    background:rgba(255,255,255,.05);
+    color:var(--text-dim);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:12px;
+    cursor:pointer;
+    transition:.2s;
+}
+.action-btn:hover{
+    background:var(--primary);
+    color:white;
+    border-color:var(--primary);
+}
+.action-btn.pinned{
+    background:var(--secondary);
+    color:var(--dark);
+    border-color:var(--secondary);
+}
+
+/* Card content */
+.card-content{ flex:1; }
+.card-title{
+    font-weight:800;
+    font-size:.95rem;
+    color:var(--text);
+    margin-bottom:4px;
+    line-height:1.3;
+}
+.card-desc{
+    color:var(--text-dim);
+    font-size:.82rem;
+    line-height:1.4;
+}
+
+/* Tags */
+.card-tags{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+}
+.tag{
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.08);
+    padding:4px 10px;
+    border-radius:8px;
+    font-size:.72rem;
+    font-weight:600;
+    color:var(--text-dim);
+    transition:.3s;
+}
+.tag:hover{
+    background:rgba(2,94,160,.2);
+    color:var(--accent);
+    border-color:rgba(2,94,160,.3);
+}
+.tag i{ font-size:9px; }
+
+/* Open button */
+.open-btn{
+    width:100%;
+    border:none;
+    border-radius:10px;
+    padding:10px;
+    color:white;
+    font-weight:700;
+    font-size:.85rem;
+    background:linear-gradient(135deg, var(--primary), var(--accent));
+    transition:all .3s ease;
+    position:relative;
+    overflow:hidden;
+    font-family:inherit;
+    cursor:pointer;
+}
+.open-btn::after{
+    content:'';
+    position:absolute;
+    top:50%;
+    left:50%;
+    width:0;
+    height:0;
+    background:rgba(255,255,255,.2);
+    border-radius:50%;
+    transform:translate(-50%,-50%);
+    transition:width .5s, height .5s;
+}
+.open-btn:hover{
+    transform:translateY(-2px);
+    box-shadow:0 8px 20px rgba(2,94,160,.3);
+}
+.open-btn:active::after{
+    width:300px;
+    height:300px;
+}
+
+/* Status indicator */
+.status-dot{
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:#22c55e;
+    box-shadow:0 0 8px #22c55e;
+    animation:statusPulse 2s infinite;
+    flex-shrink:0;
+}
+@keyframes statusPulse{
+    0%,100%{ opacity:1; transform:scale(1); }
+    50%{ opacity:.6; transform:scale(.8); }
+}
+
+/* =========================
+   PINNED SECTION
+========================= */
+.pinned-section{
+    max-width:1600px;
+    margin:0 auto 20px;
+    width:100%;
+    background:linear-gradient(135deg, rgba(2,94,160,.1), rgba(254,210,8,.05));
+    border:1px solid rgba(2,94,160,.2);
+    border-radius:20px;
+    padding:20px;
+    display:none;
+}
+.pinned-section.visible{ display:block; animation:sectionEnter .4s ease; }
+.pinned-section .category-header{ margin-bottom:14px; }
+.pinned-section .category-icon{
+    background:linear-gradient(135deg, #FED208, #f59e0b);
+    color:var(--dark);
+}
+.pinned-section .category-title{ color:var(--secondary); }
+
+/* =========================
+   EMPTY STATE
+========================= */
+.empty-state{
+    text-align:center;
+    padding:60px 20px;
+    color:var(--text-dim);
+}
+.empty-state i{
+    font-size:48px;
+    margin-bottom:16px;
+    opacity:.3;
+}
+.empty-state p{ font-size:1rem; }
+
+/* =========================
+   KEYBOARD HINT
+========================= */
+.nav-hint{
+    position:fixed;
+    bottom:20px;
+    right:20px;
+    background:var(--glass);
+    backdrop-filter:blur(20px);
+    padding:10px 18px;
+    border-radius:12px;
+    font-size:.8rem;
+    color:var(--text-dim);
+    box-shadow:0 4px 20px rgba(0,0,0,.3);
+    border:1px solid rgba(255,255,255,.08);
+    z-index:100;
+    opacity:0;
+    transition:opacity .3s;
+}
+.main-container:hover .nav-hint{ opacity:1; }
+
+/* =========================
+   RESPONSIVE
+========================= */
+@media (max-width:1200px){
+    .services-grid{ grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); }
+    .header-logo{ height:100px; }
+    .header-title{ font-size:1.8rem; }
+}
+@media (max-width:768px){
+    .services-grid{ grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:12px; }
+    .header-logo{ height:70px; }
+    .header-title{ font-size:1.3rem; }
+    .header-content{ padding:15px 20px; flex-direction:column; gap:12px; }
+    .header-subtitle{ font-size:.75rem; letter-spacing:2px; }
+    .dashboard-header{ min-height:auto; padding:12px 0; }
+    .search-wrapper{ max-width:280px; }
+    .corner-decor{ width:30px; height:30px; }
+}
+@media (max-width:480px){
+    .services-grid{ grid-template-columns:1fr; }
+    .header-logo{ height:50px; }
+    .header-title{ font-size:1.1rem; }
+}
+
+@media (prefers-reduced-motion:reduce){
+    .service-card, .category-section, .header-particles span, .orb{
+        animation:none;
+        transition:none;
+    }
+}
+</style>
+<base target="_blank">
+<base target="_blank">
+</head>
+
+<body>
+
+<!-- BACKGROUND -->
+<div class="bg-mesh"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<!-- PIN TOAST -->
+<div class="pin-toast" id="pinToast">
+    <i class="fas fa-thumbtack"></i>
+    <span><span class="pin-name" id="pinToastName"></span> پین شد</span>
+</div>
+
+<div class="container-fluid main-container">
+
+    <!-- AWESOME HEADER -->
+    <div class="dashboard-header">
+        <div class="header-particles">
+            <span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span>
+        </div>
+        <div class="corner-decor top-left"></div>
+        <div class="corner-decor top-right"></div>
+        <div class="corner-decor bottom-left"></div>
+        <div class="corner-decor bottom-right"></div>
+
+        <div class="header-content">
+            <div class="logo-wrapper">
+                <img src="imge/Emirate.png" class="header-logo" alt="Emirate">
+            </div>
+            <div class="header-center">
+                <h2 class="header-title">سیستم های داخلی افغان پُست</h2>
+                <div class="title-line"></div>
+                <p class="header-subtitle">Afghan Post Internal Systems Dashboard</p>
+                <div class="search-wrapper">
+                    <i class="fas fa-search"></i>
+                    <input class="form-control" id="searchInput" placeholder="جستجوی سیستم ..." autocomplete="off">
+                </div>
+            </div>
+            <div class="logo-wrapper">
+                <img src="imge/AfghanPost_Logo 5.png" class="header-logo" alt="Afghan Post">
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content-scroll" id="contentScroll">
+
+        <!-- PINNED SECTION -->
+        <div class="pinned-section" id="pinnedSection">
+            <div class="category-header">
+                <div class="category-icon"><i class="fas fa-thumbtack"></i></div>
+                <h3 class="category-title">پین شده ها</h3>
+                <span class="category-count" id="pinnedCount">0</span>
+            </div>
+            <div class="services-grid" id="pinnedGrid"></div>
+        </div>
+
+        <!-- Categories will be injected here -->
+        <div id="categoriesContainer"></div>
+
+    </div>
+
+    <div class="nav-hint">
+        <i class="fas fa-keyboard me-2"></i><kbd>/</kbd> جستجو &nbsp;|&nbsp; <kbd>Esc</kbd> پاک کردن
+    </div>
+
+</div>
+
+<script>
+// =====================
+// DATA
+// =====================
+const categories = [
+    {
+        id: 'networking',
+        title: 'شبکه',
+        icon: 'fa-network-wired',
+        items: [
+            { title: 'OPNsense', desc: 'فایروال و تنظیمات شبکه', icon: 'fa-shield-halved', color: '#d35400', ip: '172.16.0.10', port: '80' },
+            { title: 'Pi-Hole', desc: 'مسدودسازی تبلیغات DNS', icon: 'fa-ban', color: '#c0392b', ip: '172.16.0.11', port: '80' },
+            { title: 'Ntopng', desc: 'پروب ترافیک شبکه', icon: 'fa-chart-network', color: '#2980b9', ip: '172.16.0.12', port: '3000' },
+            { title: 'MalTrail', desc: 'سیستم تشخیص ترافیک مخرب', icon: 'fa-virus', color: '#8e44ad', ip: '172.16.0.13', port: '8338' },
+        ]
+    },
+    {
+        id: 'monitoring',
+        title: 'مانیتورینگ',
+        icon: 'fa-heart-pulse',
+        items: [
+            { title: 'SmokePing', desc: 'مانیتورینگ تاخیر شبکه', icon: 'fa-stopwatch', color: '#7f8c8d', ip: '172.16.0.20', port: '80' },
+            { title: 'StatPing', desc: 'مانیتورینگ آپتایم', icon: 'fa-chart-line', color: '#27ae60', ip: '172.16.0.21', port: '8080' },
+            { title: 'LibreSpeed', desc: 'سرعت شبکه محلی', icon: 'fa-gauge-high', color: '#2c3e50', ip: '172.16.0.22', port: '80' },
+            { title: 'NetData', desc: 'مانیتورینگ منابع سیستم', icon: 'fa-microchip', color: '#16a085', ip: '172.16.0.23', port: '19999' },
+            { title: 'Zabbix', desc: 'مانیتورینگ IT', icon: 'fa-server', color: '#c0392b', ip: '172.16.0.24', port: '80' },
+            { title: 'Cockpit', desc: 'پنل کنترل همه کاره', icon: 'fa-terminal', color: '#2980b9', ip: '172.16.0.25', port: '9090' },
+        ]
+    },
+    {
+        id: 'system',
+        title: 'سیستم',
+        icon: 'fa-server',
+        items: [
+            { title: 'cAdvisor', desc: 'مانیتورینگ کانتینر', icon: 'fa-docker', color: '#f39c12', ip: '172.16.0.30', port: '8080' },
+            { title: 'Glances', desc: 'استفاده از منابع ساده', icon: 'fa-eye', color: '#27ae60', ip: '172.16.0.31', port: '61208' },
+            { title: 'Dozzle', desc: 'مشاهده لاگ کانتینر داکر', icon: 'fa-file-lines', color: '#3498db', ip: '172.16.0.32', port: '8080' },
+            { title: 'Cron Job', desc: 'مانیتورینگ کرون جاب', icon: 'fa-clock', color: '#8e44ad', ip: '172.16.0.33', port: '80' },
+            { title: 'Grafana', desc: 'داشبورد داده', icon: 'fa-chart-pie', color: '#e67e22', ip: '172.16.0.34', port: '3000' },
+            { title: 'Prometheus', desc: 'جمع آوری آمار سیستم', icon: 'fa-fire', color: '#c0392b', ip: '172.16.0.35', port: '9090' },
+        ]
+    },
+    {
+        id: 'home',
+        title: 'خانه هوشمند',
+        icon: 'fa-house-signal',
+        items: [
+            { title: 'Home Assistant', desc: 'کنترل خانه هوشمند', icon: 'fa-house-chimney', color: '#2980b9', ip: '172.16.0.40', port: '8123' },
+            { title: 'Node-RED', desc: 'اتوماسیون مبتنی بر جریان', icon: 'fa-project-diagram', color: '#c0392b', ip: '172.16.0.41', port: '1880' },
+            { title: 'OctoPrint', desc: 'کنترل پرینتر 3D', icon: 'fa-cube', color: '#27ae60', ip: '172.16.0.42', port: '80' },
+            { title: 'Zigbee2MQTT', desc: 'پل Zigbee به MQTT', icon: 'fa-wifi', color: '#f39c12', ip: '172.16.0.43', port: '8080' },
+            { title: 'Alarm PI', desc: 'آلارم کنترل تلگرام', icon: 'fa-bell', color: '#8e44ad', ip: '172.16.0.44', port: '80' },
+            { title: 'Brew PI', desc: 'کنترل کننده آبجوسازی', icon: 'fa-beer-mug-empty', color: '#d35400', ip: '172.16.0.45', port: '80' },
+        ]
+    },
+    {
+        id: 'productivity',
+        title: 'بهره وری',
+        icon: 'fa-briefcase',
+        items: [
+            { title: 'NextCloud', desc: 'ذخیره سازی و اپلیکیشن', icon: 'fa-cloud', color: '#2980b9', ip: '172.16.0.50', port: '80' },
+            { title: 'BitWarden', desc: 'مدیریت رمز عبور', icon: 'fa-key', color: '#2c3e50', ip: '172.16.0.51', port: '80' },
+            { title: 'Gitea', desc: 'مدیریت کد', icon: 'fa-code-branch', color: '#27ae60', ip: '172.16.0.52', port: '3000' },
+            { title: 'Wallabag', desc: 'مدیریت بوکمارک', icon: 'fa-bookmark', color: '#8e44ad', ip: '172.16.0.53', port: '80' },
+            { title: 'ArchiveBox', desc: 'آرشیو وب', icon: 'fa-box-archive', color: '#c0392b', ip: '172.16.0.54', port: '8000' },
+            { title: 'VS Code', desc: 'ویرایشگر کد ابری', icon: 'fa-code', color: '#2980b9', ip: '172.16.0.55', port: '8080' },
+        ]
+    },
+    {
+        id: 'post',
+        title: 'سیستم های پستی',
+        icon: 'fa-envelope',
+        items: [
+            { title: 'سیستم پستی داخلی', desc: 'مدیریت مراسلات و بسته های رسمی', icon: 'fa-envelope', color: '#025EA0', ip: '172.16.0.100', port: '84' },
+            { title: 'سیستم بسته ها', desc: 'پیگیری و مدیریت بسته های پستی', icon: 'fa-box', color: '#059669', ip: '172.16.0.101', port: '85' },
+            { title: 'سیستم کارمندان', desc: 'مدیریت اطلاعات کارمندان و منابع انسانی', icon: 'fa-users', color: '#7c3aed', ip: '172.16.0.102', port: '86' },
+            { title: 'سیستم گزارشات', desc: 'گزارش گیری و تحلیل آماری عملکرد', icon: 'fa-chart-line', color: '#dc2626', ip: '172.16.0.103', port: '87' },
+            { title: 'سیستم لجستیک', desc: 'مدیریت حمل و نقل و توزیع مراسلات', icon: 'fa-truck', color: '#ea580c', ip: '172.16.0.104', port: '88' },
+            { title: 'سیستم مالی', desc: 'مدیریت امور مالی و صورت حساب ها', icon: 'fa-money-bill-wave', color: '#0891b2', ip: '172.16.0.105', port: '89' },
+            { title: 'سیستم امنیتی', desc: 'کنترل دسترسی و مدیریت امنیت', icon: 'fa-shield-alt', color: '#be185d', ip: '172.16.0.106', port: '90' },
+            { title: 'سیستم پایگاه داده', desc: 'مدیریت مرکز داده و پشتیبان گیری', icon: 'fa-database', color: '#4338ca', ip: '172.16.0.107', port: '91' },
+            { title: 'سیستم رباتیک', desc: 'اتوماسیون و رباتیک پستی', icon: 'fa-robot', color: '#1e3a8a', ip: '172.16.0.148', port: '132' },
+            { title: 'سیستم مشتریان', desc: 'CRM و مدیریت ارتباط با مشتری', icon: 'fa-handshake', color: '#9f1239', ip: '172.16.0.149', port: '133' },
+        ]
+    },
+    {
+        id: 'other',
+        title: 'سایر سیستم ها',
+        icon: 'fa-layer-group',
+        items: [
+            { title: 'سیستم دارویی', desc: 'مدیریت داروها و تجهیزات پزشکی', icon: 'fa-pills', color: '#365314', ip: '172.16.0.150', port: '134' },
+            { title: 'سیستم آزمایشگاه', desc: 'مدیریت آزمایشگاه و تست کیفیت', icon: 'fa-microscope', color: '#7c3aed', ip: '172.16.0.151', port: '135' },
+            { title: 'سیستم انرژی خورشیدی', desc: 'مدیریت پنل های خورشیدی و انرژی تجدیدپذیر', icon: 'fa-solar-panel', color: '#c2410c', ip: '172.16.0.152', port: '136' },
+            { title: 'سیستم سردخانه', desc: 'مدیریت سردخانه ها و زنجیره سرد', icon: 'fa-snowflake', color: '#0e7490', ip: '172.16.0.153', port: '137' },
+            { title: 'سیستم پهپاد', desc: 'مدیریت پهپادهای پستی و تحویل هوایی', icon: 'fa-plane', color: '#4c1d95', ip: '172.16.0.154', port: '138' },
+            { title: 'سیستم خیریه', desc: 'مدیریت کمک های خیریه و بشردوستانه', icon: 'fa-heart', color: '#be123c', ip: '172.16.0.155', port: '139' },
+            { title: 'سیستم بین المللی', desc: 'مدیریت مراسلات بین المللی و صادرات', icon: 'fa-globe', color: '#0f766e', ip: '172.16.0.156', port: '140' },
+            { title: 'سیستم انبار', desc: 'مدیریت انبارداری و موجودی کالا', icon: 'fa-warehouse', color: '#b45309', ip: '172.16.0.157', port: '141' },
+            { title: 'سیستم فاکتور', desc: 'صدور و پیگیری فاکتورها و صورت حساب', icon: 'fa-file-invoice', color: '#881337', ip: '172.16.0.158', port: '142' },
+            { title: 'سیستم نقشه', desc: 'نقشه مسیرها و مدیریت جغرافیایی', icon: 'fa-map-marked-alt', color: '#1d4ed8', ip: '172.16.0.159', port: '143' },
+        ]
+    }
+];
+
+// =====================
+// STATE
+// =====================
+let pinnedIds = JSON.parse(localStorage.getItem('afghanPostPinned') || '[]');
+
+// =====================
+// RENDER
+// =====================
+function renderCard(item, catId, index, isPinned = false) {
+    const id = `${catId}-${index}`;
+    const isPinnedState = pinnedIds.includes(id);
+    const url = `http://${item.ip}:${item.port}`;
+    const pinIcon = isPinnedState ? 'fa-thumbtack' : 'fa-thumbtack';
+    const pinClass = isPinnedState ? 'pinned' : '';
+    const pinTitle = isPinnedState ? 'حذف از پین' : 'پین کردن';
+
+    return `
+    <div class="service-card" data-id="${id}" data-title="${item.title}" data-desc="${item.desc}" data-ip="${item.ip}" data-port="${item.port}">
+        <div class="card-top">
+            <div class="card-icon-box" style="background:linear-gradient(135deg, ${item.color}, ${adjustColor(item.color, 40)});">
+                <i class="fas ${item.icon}"></i>
+            </div>
+            <div class="card-actions">
+                <button class="action-btn ${pinClass}" title="${pinTitle}" onclick="event.stopPropagation(); togglePin('${id}', '${item.title}')">
+                    <i class="fas ${pinIcon}"></i>
+                </button>
+            </div>
+        </div>
+        <div class="card-content">
+            <div class="card-title">${item.title}</div>
+            <div class="card-desc">${item.desc}</div>
+        </div>
+        <div class="card-tags">
+            <span class="tag"><i class="fas fa-network-wired"></i> ${item.ip}</span>
+            <span class="tag"><i class="fas fa-plug"></i> ${item.port}</span>
+            <span class="status-dot"></span>
+        </div>
+        <button class="open-btn" onclick="window.open('${url}', '_blank')">
+            <i class="fas fa-external-link-alt ms-1"></i> ورود به سیستم
+        </button>
+    </div>
+    `;
+}
+
+function adjustColor(hex, percent) {
+    const num = parseInt(hex.replace('#', ''), 16);
+    const amt = Math.round(2.55 * percent);
+    const R = (num >> 16) + amt;
+    const G = ((num >> 8) & 0x00FF) + amt;
+    const B = (num & 0x0000FF) + amt;
+    return '#' + (0x1000000 +
+        (R < 255 ? (R < 1 ? 0 : R) : 255) * 0x10000 +
+        (G < 255 ? (G < 1 ? 0 : G) : 255) * 0x100 +
+        (B < 255 ? (B < 1 ? 0 : B) : 255)
+    ).toString(16).slice(1);
+}
+
+function renderCategories() {
+    const container = document.getElementById('categoriesContainer');
+    container.innerHTML = '';
+
+    categories.forEach((cat, catIdx) => {
+        const section = document.createElement('div');
+        section.className = 'category-section';
+        section.dataset.category = cat.id;
+
+        const filteredItems = cat.items.filter((item, idx) => {
+            const id = `${cat.id}-${idx}`;
+            return !pinnedIds.includes(id);
+        });
+
+        if (filteredItems.length === 0 && cat.items.length > 0) {
+            section.style.display = 'none';
+        }
+
+        const cardsHtml = filteredItems.map((item, idx) => {
+            const originalIdx = cat.items.indexOf(item);
+            return renderCard(item, cat.id, originalIdx);
+        }).join('');
+
+        section.innerHTML = `
+            <div class="category-header">
+                <div class="category-icon"><i class="fas ${cat.icon}"></i></div>
+                <h3 class="category-title">${cat.title}</h3>
+                <span class="category-count">${filteredItems.length}</span>
+            </div>
+            <div class="services-grid">
+                ${cardsHtml || '<div class="empty-state"><p>همه موارد پین شده اند</p></div>'}
+            </div>
+        `;
+
+        container.appendChild(section);
+    });
+
+    // Animate cards
+    document.querySelectorAll('.service-card').forEach((card, i) => {
+        card.style.animationDelay = `${i * 0.03}s`;
+    });
+}
+
+function renderPinned() {
+    const section = document.getElementById('pinnedSection');
+    const grid = document.getElementById('pinnedGrid');
+    const count = document.getElementById('pinnedCount');
+
+    const pinnedItems = [];
+    categories.forEach(cat => {
+        cat.items.forEach((item, idx) => {
+            const id = `${cat.id}-${idx}`;
+            if (pinnedIds.includes(id)) {
+                pinnedItems.push({ item, catId: cat.id, idx });
+            }
+        });
+    });
+
+    if (pinnedItems.length === 0) {
+        section.classList.remove('visible');
+        return;
+    }
+
+    section.classList.add('visible');
+    count.textContent = pinnedItems.length;
+
+    grid.innerHTML = pinnedItems.map(({ item, catId, idx }) =>
+        renderCard(item, catId, idx, true)
+    ).join('');
+}
+
+// =====================
+// PIN LOGIC
+// =====================
+function togglePin(id, name) {
+    const index = pinnedIds.indexOf(id);
+    if (index > -1) {
+        pinnedIds.splice(index, 1);
+        showToast(name + ' از پین حذف شد', false);
+    } else {
+        pinnedIds.push(id);
+        showToast(name, true);
+    }
+    localStorage.setItem('afghanPostPinned', JSON.stringify(pinnedIds));
+    renderPinned();
+    renderCategories();
+}
+
+function showToast(name, isPin) {
+    const toast = document.getElementById('pinToast');
+    const toastName = document.getElementById('pinToastName');
+    toastName.textContent = name;
+    toast.innerHTML = isPin
+        ? `<i class="fas fa-thumbtack"></i><span><span class="pin-name">${name}</span> پین شد</span>`
+        : `<i class="fas fa-times"></i><span><span class="pin-name">${name}</span> از پین حذف شد</span>`;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+// =====================
+// SEARCH
+// =====================
+const searchInput = document.getElementById('searchInput');
+
+searchInput.addEventListener('input', (e) => {
+    const term = e.target.value.toLowerCase().trim();
+    const allCards = document.querySelectorAll('.service-card');
+    const allSections = document.querySelectorAll('.category-section');
+
+    if (!term) {
+        allCards.forEach(card => {
+            card.style.display = '';
+            card.style.opacity = '';
+        });
+        allSections.forEach(sec => sec.style.display = '');
+        return;
+    }
+
+    allSections.forEach(sec => {
+        const cards = sec.querySelectorAll('.service-card');
+        let hasVisible = false;
+        cards.forEach(card => {
+            const title = card.dataset.title.toLowerCase();
+            const desc = card.dataset.desc.toLowerCase();
+            const ip = card.dataset.ip.toLowerCase();
+            const port = card.dataset.port.toLowerCase();
+            if (title.includes(term) || desc.includes(term) || ip.includes(term) || port.includes(term)) {
+                card.style.display = '';
+                card.style.opacity = '1';
+                hasVisible = true;
+            } else {
+                card.style.display = 'none';
+            }
+        });
+        sec.style.display = hasVisible ? '' : 'none';
+    });
+});
+
+searchInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        searchInput.value = '';
+        searchInput.dispatchEvent(new Event('input'));
+        searchInput.blur();
+    }
+});
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === '/' && document.activeElement !== searchInput) {
+        e.preventDefault();
+        searchInput.focus();
+    }
+});
+
+// =====================
+// INIT
+// =====================
+renderPinned();
+renderCategories();
+
+// Intersection observer for section animations
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.style.animationPlayState = 'running';
+        }
+    });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.category-section').forEach(sec => observer.observe(sec));
+</script>
+
+</body>
+</html>

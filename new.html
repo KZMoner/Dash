@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Afghan Post Dashboard</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+<style>
+:root{
+    --primary:#025EA0;
+    --secondary:#FED208;
+    --dark:#0f172a;
+    --glass:rgba(255,255,255,.75);
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+html, body{
+    height:100vh;
+    overflow:hidden;
+    font-family:'Segoe UI',Tahoma,sans-serif;
+    background:linear-gradient(135deg,#e0f2fe,#f8fafc,#eef2ff);
+}
+
+/* =========================
+   BACKGROUND ANIMATION
+========================= */
+.bg-animation{
+    position:fixed;
+    inset:0;
+    z-index:-1;
+    pointer-events:none;
+}
+.bg-animation span{
+    position:absolute;
+    border-radius:50%;
+    background:rgba(2,94,160,.08);
+    animation:float 15s infinite linear;
+}
+.bg-animation span:nth-child(1){ width:300px;height:300px;left:10%;top:10%; }
+.bg-animation span:nth-child(2){ width:250px;height:250px;right:10%;top:30%; }
+.bg-animation span:nth-child(3){ width:350px;height:350px;left:40%;bottom:-100px; }
+@keyframes float{
+    0%{transform:translateY(0) rotate(0);}
+    50%{transform:translateY(-30px) rotate(180deg);}
+    100%{transform:translateY(0) rotate(360deg);}
+}
+
+/* =========================
+   AWESOME HEADER
+========================= */
+.dashboard-header{
+    margin:15px auto 0;
+    border-radius:24px;
+    padding:0;
+    background:linear-gradient(135deg,#025EA0,#0ea5e9);
+    color:white;
+    box-shadow:0 15px 35px rgba(2,94,160,.25);
+    position:relative;
+    overflow:hidden;
+    flex-shrink:0;
+    max-width:1400px;
+    width:calc(100% - 40px);
+    display:flex;
+    align-items:center;
+    min-height:200px;
+}
+
+/* Animated background pattern */
+.dashboard-header::before{
+    content:'';
+    position:absolute;
+    inset:0;
+    background:
+        radial-gradient(circle at 20% 50%, rgba(254,210,8,.15) 0%, transparent 50%),
+        radial-gradient(circle at 80% 50%, rgba(255,255,255,.08) 0%, transparent 50%);
+    pointer-events:none;
+}
+
+/* Floating particles in header */
+.header-particles{
+    position:absolute;
+    inset:0;
+    overflow:hidden;
+    pointer-events:none;
+}
+.header-particles span{
+    position:absolute;
+    width:6px;
+    height:6px;
+    background:rgba(255,255,255,.3);
+    border-radius:50%;
+    animation:particleFloat 8s infinite ease-in-out;
+}
+.header-particles span:nth-child(1){ left:10%; top:20%; animation-delay:0s; }
+.header-particles span:nth-child(2){ left:25%; top:60%; animation-delay:1s; width:4px; height:4px; }
+.header-particles span:nth-child(3){ left:40%; top:30%; animation-delay:2s; }
+.header-particles span:nth-child(4){ left:60%; top:70%; animation-delay:3s; width:3px; height:3px; }
+.header-particles span:nth-child(5){ left:75%; top:25%; animation-delay:4s; }
+.header-particles span:nth-child(6){ left:85%; top:55%; animation-delay:5s; width:5px; height:5px; }
+.header-particles span:nth-child(7){ left:50%; top:80%; animation-delay:6s; width:3px; height:3px; }
+.header-particles span:nth-child(8){ left:15%; top:75%; animation-delay:7s; }
+@keyframes particleFloat{
+    0%,100%{ transform:translateY(0) scale(1); opacity:.3; }
+    50%{ transform:translateY(-20px) scale(1.5); opacity:.8; }
+}
+
+/* Header content layout */
+.header-content{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    width:100%;
+    padding:20px 40px;
+    position:relative;
+    z-index:2;
+    gap:30px;
+}
+
+/* Logo containers with glow */
+.logo-wrapper{
+    position:relative;
+    flex-shrink:0;
+}
+.logo-wrapper::before{
+    content:'';
+    position:absolute;
+    inset:-15px;
+    background:radial-gradient(circle, rgba(254,210,8,.3) 0%, transparent 70%);
+    border-radius:50%;
+    animation:pulseGlow 3s infinite ease-in-out;
+}
+@keyframes pulseGlow{
+    0%,100%{ transform:scale(1); opacity:.6; }
+    50%{ transform:scale(1.1); opacity:1; }
+}
+
+.header-logo{
+    height:160px;
+    max-height:20vh;
+    width:auto;
+    object-fit:contain;
+    filter:drop-shadow(0 4px 12px rgba(0,0,0,.3));
+    transition:transform .4s cubic-bezier(.34,1.56,.64,1);
+    position:relative;
+    z-index:2;
+}
+.header-logo:hover{
+    transform:scale(1.08) rotate(-3deg);
+}
+
+/* Center title section */
+.header-center{
+    flex:1;
+    text-align:center;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+}
+
+/* Animated title */
+.header-title{
+    font-size:2.2rem;
+    font-weight:900;
+    margin:0;
+    background:linear-gradient(90deg, #fff, #FED208, #fff);
+    background-size:200% auto;
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    background-clip:text;
+    animation:shimmer 3s linear infinite;
+    text-shadow:none;
+    letter-spacing:1px;
+}
+@keyframes shimmer{
+    0%{ background-position:200% center; }
+    100%{ background-position:-200% center; }
+}
+
+.header-subtitle{
+    font-size:1rem;
+    opacity:.8;
+    letter-spacing:3px;
+    text-transform:uppercase;
+    font-weight:600;
+    color:rgba(255,255,255,.85);
+}
+
+/* Decorative line under title */
+.title-line{
+    width:80px;
+    height:3px;
+    background:linear-gradient(90deg, transparent, #FED208, transparent);
+    border-radius:3px;
+    margin:4px auto;
+}
+
+/* Search bar in header - floating style */
+.search-wrapper{
+    position:relative;
+    max-width:400px;
+    width:100%;
+    margin-top:8px;
+}
+.search-wrapper input{
+    border-radius:50px;
+    padding:10px 25px 10px 50px;
+    border:2px solid rgba(255,255,255,.2);
+    background:rgba(255,255,255,.1);
+    backdrop-filter:blur(10px);
+    color:white;
+    font-size:14px;
+    width:100%;
+    transition:.3s;
+}
+.search-wrapper input::placeholder{ color:rgba(255,255,255,.6); }
+.search-wrapper input:focus{
+    background:rgba(255,255,255,.2);
+    outline:none;
+    border-color:rgba(254,210,8,.5);
+    box-shadow:0 0 25px rgba(254,210,8,.2);
+}
+.search-wrapper i{
+    position:absolute;
+    left:20px;
+    top:50%;
+    transform:translateY(-50%);
+    color:rgba(255,255,255,.6);
+    font-size:14px;
+}
+
+/* Decorative corner elements */
+.corner-decor{
+    position:absolute;
+    width:60px;
+    height:60px;
+    border:2px solid rgba(254,210,8,.3);
+    pointer-events:none;
+}
+.corner-decor.top-left{
+    top:15px; left:15px;
+    border-right:none; border-bottom:none;
+    border-top-left-radius:12px;
+}
+.corner-decor.top-right{
+    top:15px; right:15px;
+    border-left:none; border-bottom:none;
+    border-top-right-radius:12px;
+}
+.corner-decor.bottom-left{
+    bottom:15px; left:15px;
+    border-right:none; border-top:none;
+    border-bottom-left-radius:12px;
+}
+.corner-decor.bottom-right{
+    bottom:15px; right:15px;
+    border-left:none; border-top:none;
+    border-bottom-right-radius:12px;
+}
+
+/* =========================
+   CAROUSEL CONTAINER
+========================= */
+.carousel-wrapper{
+    position:relative;
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    margin:0 auto;
+    max-width:1400px;
+    width:calc(100% - 40px);
+}
+
+.carousel-track{
+    display:flex;
+    overflow-x:auto;
+    overflow-y:hidden;
+    scroll-snap-type:x mandatory;
+    scroll-behavior:smooth;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+    -ms-overflow-style:none;
+    height:100%;
+    padding:20px 0;
+    gap:0;
+}
+.carousel-track::-webkit-scrollbar{ display:none; }
+
+.carousel-page{
+    flex:0 0 100%;
+    width:100%;
+    display:grid;
+    grid-template-columns:repeat(5, 1fr);
+    grid-template-rows:repeat(2, 1fr);
+    gap:30px;
+    padding:10 10px;
+    scroll-snap-align:start;
+    scroll-snap-stop:always;
+    align-content:center;
+    height:100%;
+}
+
+@media (max-width:1400px){
+    .carousel-page{ grid-template-columns:repeat(4, 1fr); grid-template-rows:repeat(2, 1fr); }
+    .header-logo{ height:140px; }
+    .header-title{ font-size:1.8rem; }
+}
+@media (max-width:1200px){
+    .carousel-page{ grid-template-columns:repeat(3, 1fr); grid-template-rows:repeat(3, 1fr); }
+    .header-logo{ height:120px; }
+    .header-title{ font-size:1.6rem; }
+}
+@media (max-width:768px){
+    .carousel-page{ grid-template-columns:repeat(2, 1fr); grid-template-rows:repeat(4, 1fr); }
+    .header-logo{ height:80px; }
+    .header-title{ font-size:1.3rem; }
+    .header-content{ padding:15px 20px; flex-direction:column; gap:15px; }
+    .header-subtitle{ font-size:.8rem; }
+    .dashboard-header{ min-height:auto; padding:15px 0; }
+}
+@media (max-width:480px){
+    .carousel-page{ grid-template-columns:1fr; grid-template-rows:repeat(8, 1fr); }
+    .header-logo{ height:60px; }
+    .header-title{ font-size:1.1rem; }
+}
+
+/* =========================
+   SYSTEM CARD
+========================= */
+.system-card{
+    border:none;
+    border-radius:20px;
+    overflow:hidden;
+    background:var(--glass);
+    backdrop-filter:blur(20px);
+    -webkit-backdrop-filter:blur(20px);
+    box-shadow:0 8px 32px rgba(2,94,160,.1);
+    border:1px solid rgba(255,255,255,.5);
+    position:relative;
+    transition:all .5s cubic-bezier(.25,.8,.25,1);
+    display:flex;
+    flex-direction:column;
+    padding:20px;
+    opacity:0;
+    transform:translateY(30px) scale(.95);
+    animation:cardEnter .6s cubic-bezier(.34,1.56,.64,1) forwards;
+    min-height:10px;
+
+}
+
+@keyframes cardEnter{
+    to{ opacity:1; transform:translateY(0) scale(1); }
+}
+
+.carousel-page:nth-child(1) .system-card:nth-child(1){ animation-delay:.05s; }
+.carousel-page:nth-child(1) .system-card:nth-child(2){ animation-delay:.1s; }
+.carousel-page:nth-child(1) .system-card:nth-child(3){ animation-delay:.15s; }
+.carousel-page:nth-child(1) .system-card:nth-child(4){ animation-delay:.2s; }
+.carousel-page:nth-child(1) .system-card:nth-child(5){ animation-delay:.25s; }
+.carousel-page:nth-child(1) .system-card:nth-child(6){ animation-delay:.3s; }
+.carousel-page:nth-child(1) .system-card:nth-child(7){ animation-delay:.35s; }
+.carousel-page:nth-child(1) .system-card:nth-child(8){ animation-delay:.4s; }
+.carousel-page:nth-child(1) .system-card:nth-child(9){ animation-delay:.45s; }
+.carousel-page:nth-child(1) .system-card:nth-child(10){ animation-delay:.5s; }
+
+.system-card:hover{
+    transform:translateY(-6px) scale(1.02);
+    box-shadow:0 25px 50px rgba(2,94,160,.2);
+    background:rgba(255,255,255,.9);
+}
+.system-card:hover::before{ opacity:1; }
+.system-card::before{
+    content:'';
+    position:absolute;
+    inset:0;
+    background:linear-gradient(135deg, rgba(2,94,160,.08), rgba(254,210,8,.08));
+    opacity:0;
+    transition:.4s;
+    pointer-events:none;
+    border-radius:20px;
+}
+
+.icon-box{
+    width:48px;
+    height:48px;
+    border-radius:14px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:20px;
+    color:white;
+    background:linear-gradient(135deg,#025EA0,#0ea5e9);
+    box-shadow:0 6px 16px rgba(2,94,160,.3);
+    transition:.4s cubic-bezier(.34,1.56,.64,1);
+    flex-shrink:0;
+}
+.system-card:hover .icon-box{
+    transform:rotate(-8deg) scale(1.1);
+    box-shadow:0 10px 25px rgba(2,94,160,.4);
+}
+
+.system-title{
+    font-weight:800;
+    font-size:15px;
+    color:#0f172a;
+    margin-bottom:2px;
+    line-height:1.3;
+}
+.system-desc{
+    color:#64748b;
+    font-size:12px;
+    line-height:1.4;
+    flex:1;
+    margin-bottom:0px;
+}
+
+.info-badge{
+    display:block;
+    background:#f1f5f9;
+    padding:4px 10px;
+    border-radius:999px;
+    font-size:11px;
+    font-weight:600;
+    color:#475569;
+    margin-top:3px;
+    margin-left:4px;
+    transition:.3s;
+    text-align: left;
+}
+.system-card:hover .info-badge{
+    background:var(--primary);
+    color:white;
+    transform:translateY(-2px);
+}
+
+.open-btn{
+    width:100%;
+    border:none;
+    border-radius:12px;
+    padding:10px;
+    color:white;
+    font-weight:700;
+    font-size:13px;
+    background:linear-gradient(135deg,#025EA0,#0ea5e9);
+    transition:all .3s ease;
+    margin-top:auto;
+    position:relative;
+    overflow:hidden;
+}
+.open-btn::after{
+    content:'';
+    position:absolute;
+    top:50%;
+    left:50%;
+    width:0;
+    height:0;
+    background:rgba(255,255,255,.3);
+    border-radius:50%;
+    transform:translate(-50%,-50%);
+    transition:width .6s, height .6s;
+}
+.open-btn:hover{
+    transform:translateY(-3px);
+    box-shadow:0 10px 22px rgba(2,94,160,.3);
+}
+.open-btn:active::after{
+    width:300px;
+    height:300px;
+}
+
+/* =========================
+   PAGINATION DOTS
+========================= */
+.pagination-dots{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:12px;
+    padding:15px 0;
+    flex-shrink:0;
+    z-index:10;
+}
+.dot{
+    width:10px;
+    height:10px;
+    border-radius:50%;
+    background:rgba(2,94,160,.25);
+    cursor:pointer;
+    transition:all .4s cubic-bezier(.34,1.56,.64,1);
+    border:2px solid transparent;
+    position:relative;
+}
+.dot:hover{
+    background:rgba(2,94,160,.5);
+    transform:scale(1.2);
+}
+.dot.active{
+    background:var(--primary);
+    transform:scale(1.4);
+    box-shadow:0 0 15px rgba(2,94,160,.4);
+    border-color:rgba(255,255,255,.8);
+}
+.dot::after{
+    content:attr(data-label);
+    position:absolute;
+    top:-30px;
+    left:50%;
+    transform:translateX(-50%) scale(0);
+    background:var(--primary);
+    color:white;
+    padding:4px 10px;
+    border-radius:8px;
+    font-size:11px;
+    font-weight:700;
+    white-space:nowrap;
+    opacity:0;
+    transition:all .3s;
+    pointer-events:none;
+}
+.dot:hover::after{
+    opacity:1;
+    transform:translateX(-50%) scale(1);
+}
+
+/* =========================
+   LAYOUT UTILS
+========================= */
+.main-container{
+    display:flex;
+    flex-direction:column;
+    height:100vh;
+    padding-bottom:10px;
+}
+
+.scroll-hint{
+    position:absolute;
+    left:20px;
+    top:50%;
+    transform:translateY(-50%);
+    color:var(--primary);
+    font-size:30px;
+    animation:scrollHint 2s infinite;
+    pointer-events:none;
+    opacity:0;
+    transition:opacity .3s;
+}
+.carousel-wrapper:hover .scroll-hint{ opacity:1; }
+
+@keyframes scrollHint{
+    0%,100%{ transform:translateY(-50%) translateX(0); opacity:.5; }
+    50%{ transform:translateY(-50%) translateX(-10px); opacity:1; }
+}
+
+.nav-hint{
+    position:fixed;
+    bottom:70px;
+    right:20px;
+    background:var(--glass);
+    backdrop-filter:blur(10px);
+    padding:10px 18px;
+    border-radius:12px;
+    font-size:12px;
+    color:#64748b;
+    box-shadow:0 4px 15px rgba(0,0,0,.1);
+    opacity:0;
+    transition:opacity .3s;
+}
+.main-container:hover .nav-hint{ opacity:1; }
+
+@media (prefers-reduced-motion:reduce){
+    .system-card, .dot, .bg-animation span, .header-particles span{
+        animation:none;
+        transition:none;
+    }
+    .carousel-track{ scroll-behavior:auto; }
+    .header-title{ animation:none; background:linear-gradient(90deg, #fff, #FED208); }
+}
+</style>
+<base target="_blank">
+</head>
+
+<body>
+
+<!-- BACKGROUND -->
+<div class="bg-animation">
+    <span></span><span></span><span></span>
+</div>
+
+<div class="container-fluid main-container">
+
+    <!-- AWESOME HEADER -->
+    <div class="dashboard-header">
+        <!-- Floating particles -->
+        <div class="header-particles">
+            <span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span>
+        </div>
+
+        <!-- Corner decorations -->
+        <div class="corner-decor top-left"></div>
+        <div class="corner-decor top-right"></div>
+        <div class="corner-decor bottom-left"></div>
+        <div class="corner-decor bottom-right"></div>
+
+        <div class="header-content">
+            <!-- Left Logo -->
+            <div class="logo-wrapper">
+                <img src="imge/Emirate.png" class="header-logo" alt="Emirate">
+            </div>
+
+            <!-- Center Title -->
+            <div class="header-center">
+                <h2 class="header-title">سیستم های داخلی افغان پُست</h2>
+                <div class="title-line"></div>
+                <p class="header-subtitle">Afghan Post Internal Systems Dashboard</p>
+
+                <div class="search-wrapper">
+                    <i class="fas fa-search"></i>
+                    <input class="form-control" id="searchInput" placeholder="جستجوی سیستم ...">
+                </div>
+            </div>
+
+            <!-- Right Logo -->
+            <div class="logo-wrapper">
+                <img src="imge/AfghanPost_Logo 5.png" class="header-logo" alt="Afghan Post">
+            </div>
+        </div>
+    </div>
+
+    <!-- CAROUSEL -->
+    <div class="carousel-wrapper">
+        <div class="scroll-hint"><i class="fas fa-chevron-left"></i></div>
+
+        <div class="carousel-track" id="carouselTrack">
+            <!-- Page 1 -->
+            <div class="carousel-page" data-page="1">
+                <div class="card system-card">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="icon-box"><i class="fas fa-envelope"></i></div>
+                        <div class="me-2"><div class="system-title">سیستم پُستی داخلی</div></div>
+                    </div>
+                    <p class="system-desc">مدیریت مراسلات و بسته های رسمی</p>
+                    <div><span class="info-badge">IP: 172.16.0.100</span><span class="info-badge">Port: 84</span></div>
+                    <button class="open-btn mt-2">ورود به سیستم</button>
+                </div>
+                <div class="card system-card">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="icon-box" style="background:linear-gradient(135deg,#059669,#10b981);"><i class="fas fa-box"></i></div>
+                        <div class="me-2"><div class="system-title">سیستم بسته ها</div></div>
+                    </div>
+                    <p class="system-desc">پیگیری و مدیریت بسته های پستی</p>
+                    <div><span class="info-badge">IP: 172.16.0.101</span><span class="info-badge">Port: 85</span></div>
+                    <button class="open-btn mt-2">ورود به سیستم</button>
+                </div>
+                <div class="card system-card">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="icon-box" style="background:linear-gradient(135deg,#7c3aed,#8b5cf6);"><i class="fas fa-users"></i></div>
+                        <div class="me-2"><div class="system-title">سیستم کارمندان</div></div>
+                    </div>
+                    <p class="system-desc">مدیریت اطلاعات کارمندان و منابع انسانی</p>
+                    <div><span class="info-badge">IP: 172.16.0.102</span><span class="info-badge">Port: 86</span></div>
+                    <button class="open-btn mt-2">ورود به سیستم</button>
+                </div>
+                <div class="card system-card">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="icon-box" style="background:linear-gradient(135deg,#dc2626,#ef4444);"><i class="fas fa-chart-line"></i></div>
+                        <div class="me-2"><div class="system-title">سیستم گزارشات</div></div>
+                    </div>
+                    <p class="system-desc">گزارش گیری و تحلیل آماری عملکرد</p>
+                    <div><span class="info-badge">IP: 172.16.0.103</span><span class="info-badge">Port: 87</span></div>
+                    <button class="open-btn mt-2">ورود به سیستم</button>
+                </div>
+                <div class="card system-card">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="icon-box" style="background:linear-gradient(135deg,#ea580c,#f97316);"><i class="fas fa-truck"></i></div>
+                        <div class="me-2"><div class="system-title">سیستم لجستیک</div></div>
+                    </div>
+                    <p class="system-desc">مدیریت حمل و نقل و توزیع مراسلات</p>
+                    <div><span class="info-badge">IP: 172.16.0.104</span><span class="info-badge">Port: 88</span></div>
+                    <button class="open-btn mt-2">ورود به سیستم</button>
+                </div>
+                <div class="card system-card">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="icon-box" style="background:linear-gradient(135deg,#0891b2,#06b6d4);"><i class="fas fa-money-bill-wave"></i></div>
+                        <div class="me-2"><div class="system-title">سیستم مالی</div></div>
+                    </div>
+                    <p class="system-desc">مدیریت امور مالی و صورت حساب ها</p>
+                    <div><span class="info-badge">IP: 172.16.0.105</span><span class="info-badge">Port: 89</span></div>
+                    <button class="open-btn mt-2">ورود به سیستم</button>
+                </div>
+                <div class="card system-card">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="icon-box" style="background:linear-gradient(135deg,#be185d,#ec4899);"><i class="fas fa-shield-alt"></i></div>
+                        <div class="me-2"><div class="system-title">سیستم امنیتی</div></div>
+                    </div>
+                    <p class="system-desc">کنترل دسترسی و مدیریت امنیت</p>
+                    <div><span class="info-badge">IP: 172.16.0.106</span><span class="info-badge">Port: 90</span></div>
+                    <button class="open-btn mt-2">ورود به سیستم</button>
+                </div>
+                <div class="card system-card">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="icon-box" style="background:linear-gradient(135deg,#4338ca,#6366f1);"><i class="fas fa-database"></i></div>
+                        <div class="me-2"><div class="system-title">سیستم پایگاه داده</div></div>
+                    </div>
+                    <p class="system-desc">مدیریت مرکز داده و پشتیبان گیری</p>
+                    <div><span class="info-badge">IP: 172.16.0.107</span><span class="info-badge">Port: 91</span></div>
+                    <button class="open-btn mt-2">ورود به سیستم</button>
+                </div>
+                <div class="card system-card">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="icon-box" style="background:linear-gradient(135deg,#1e3a8a,#60a5fa);"><i class="fas fa-robot"></i></div>
+                        <div class="me-2"><div class="system-title">سیستم رباتیک</div></div>
+                    </div>
+                    <p class="system-desc">اتوماسیون و رباتیک پستی</p>
+                    <div><span class="info-badge">IP: 172.16.0.148</span><span class="info-badge">Port: 132</span></div>
+                    <button class="open-btn mt-2">ورود به سیستم</button>
+                </div>
+                <div class="card system-card">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="icon-box" style="background:linear-gradient(135deg,#9f1239,#fb7185);"><i class="fas fa-handshake"></i></div>
+                        <div class="me-2"><div class="system-title">سیستم مشتریان</div></div>
+                    </div>
+                    <p class="system-desc">CRM و مدیریت ارتباط با مشتری</p>
+                    <div><span class="info-badge">IP: 172.16.0.149</span><span class="info-badge">Port: 133</span></div>
+                    <button class="open-btn mt-2">ورود به سیستم</button>
+                </div>
+            </div>
+
+            <!-- Page 2 -->
+            <div class="carousel-page" data-page="2">
+                <div class="card system-card">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="icon-box" style="background:linear-gradient(135deg,#365314,#84cc16);"><i class="fas fa-cannabis"></i></div>
+                        <div class="me-2"><div class="system-title">سیستم دارویی</div></div>
+                    </div>
+                    <p class="system-desc">مدیریت داروها و تجهیزات پزشکی</p>
+                    <div><span class="info-badge">IP: 172.16.0.150</span><span class="info-badge">Port: 134</span></div>
+                    <button class="open-btn mt-2">ورود به سیستم</button>
+                </div>
+                <div class="card system-card">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="icon-box" style="background:linear-gradient(135deg,#7c3aed,#c4b5fd);"><i class="fas fa-microscope"></i></div>
+                        <div class="me-2"><div class="system-title">سیستم آزمایشگاه</div></div>
+                    </div>
+                    <p class="system-desc">مدیریت آزمایشگاه و تست کیفیت</p>
+                    <div><span class="info-badge">IP: 172.16.0.151</span><span class="info-badge">Port: 135</span></div>
+                    <button class="open-btn mt-2">ورود به سیستم</button>
+                </div>
+                <div class="card system-card">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="icon-box" style="background:linear-gradient(135deg,#c2410c,#fdba74);"><i class="fas fa-solar-panel"></i></div>
+                        <div class="me-2"><div class="system-title">سیستم انرژی خورشیدی</div></div>
+                    </div>
+                    <p class="system-desc">مدیریت پنل های خورشیدی و انرژی تجدیدپذیر</p>
+                    <div><span class="info-badge">IP: 172.16.0.152</span><span class="info-badge">Port: 136</span></div>
+                    <button class="open-btn mt-2">ورود به سیستم</button>
+                </div>
+                <div class="card system-card">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="icon-box" style="background:linear-gradient(135deg,#0e7490,#67e8f9);"><i class="fas fa-icicles"></i></div>
+                        <div class="me-2"><div class="system-title">سیستم سردخانه</div></div>
+                    </div>
+                    <p class="system-desc">مدیریت سردخانه ها و زنجیره سرد</p>
+                    <div><span class="info-badge">IP: 172.16.0.153</span><span class="info-badge">Port: 137</span></div>
+                    <button class="open-btn mt-2">ورود به سیستم</button>
+                </div>
+                <div class="card system-card">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="icon-box" style="background:linear-gradient(135deg,#4c1d95,#a78bfa);"><i class="fas fa-drone"></i></div>
+                        <div class="me-2"><div class="system-title">سیستم پهپاد</div></div>
+                    </div>
+                    <p class="system-desc">مدیریت پهپادهای پستی و تحویل هوایی</p>
+                    <div><span class="info-badge">IP: 172.16.0.154</span><span class="info-badge">Port: 138</span></div>
+                    <button class="open-btn mt-2">ورود به سیستم</button>
+                </div>
+                <div class="card system-card">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="icon-box" style="background:linear-gradient(135deg,#be123c,#fda4af);"><i class="fas fa-heart"></i></div>
+                        <div class="me-2"><div class="system-title">سیستم خیریه</div></div>
+                    </div>
+                    <p class="system-desc">مدیریت کمک های خیریه و بشردوستانه</p>
+                    <div><span class="info-badge">IP: 172.16.0.155</span><span class="info-badge">Port: 139</span></div>
+                    <button class="open-btn mt-2">ورود به سیستم</button>
+                </div>
+                <div class="card system-card">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="icon-box" style="background:linear-gradient(135deg,#0f766e,#2dd4bf);"><i class="fas fa-globe"></i></div>
+                        <div class="me-2"><div class="system-title">سیستم بین المللی</div></div>
+                    </div>
+                    <p class="system-desc">مدیریت مراسلات بین المللی و صادرات</p>
+                    <div><span class="info-badge">IP: 172.16.0.156</span><span class="info-badge">Port: 140</span></div>
+                    <button class="open-btn mt-2">ورود به سیستم</button>
+                </div>
+                <div class="card system-card">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="icon-box" style="background:linear-gradient(135deg,#b45309,#fbbf24);"><i class="fas fa-warehouse"></i></div>
+                        <div class="me-2"><div class="system-title">سیستم انبار</div></div>
+                    </div>
+                    <p class="system-desc">مدیریت انبارداری و موجودی کالا</p>
+                    <div><span class="info-badge">IP: 172.16.0.157</span><span class="info-badge">Port: 141</span></div>
+                    <button class="open-btn mt-2">ورود به سیستم</button>
+                </div>
+                <div class="card system-card">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="icon-box" style="background:linear-gradient(135deg,#881337,#f43f5e);"><i class="fas fa-file-invoice"></i></div>
+                        <div class="me-2"><div class="system-title">سیستم فاکتور</div></div>
+                    </div>
+                    <p class="system-desc">صدور و پیگیری فاکتورها و صورت حساب</p>
+                    <div><span class="info-badge">IP: 172.16.0.158</span><span class="info-badge">Port: 142</span></div>
+                    <button class="open-btn mt-2">ورود به سیستم</button>
+                </div>
+                <div class="card system-card">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="icon-box" style="background:linear-gradient(135deg,#1d4ed8,#60a5fa);"><i class="fas fa-map-marked-alt"></i></div>
+                        <div class="me-2"><div class="system-title">سیستم نقشه</div></div>
+                    </div>
+                    <p class="system-desc">نقشه مسیرها و مدیریت جغرافیایی</p>
+                    <div><span class="info-badge">IP: 172.16.0.159</span><span class="info-badge">Port: 143</span></div>
+                    <button class="open-btn mt-2">ورود به سیستم</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGINATION DOTS -->
+        <div class="pagination-dots" id="paginationDots"></div>
+    </div>
+
+    <div class="nav-hint">
+        <i class="fas fa-keyboard me-2"></i>← → یا اسکرول کنید
+    </div>
+
+</div>
+
+<script>
+const track = document.getElementById('carouselTrack');
+const dotsContainer = document.getElementById('paginationDots');
+const pages = document.querySelectorAll('.carousel-page');
+const totalPages = pages.length;
+
+pages.forEach((page, index) => {
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (index === 0 ? ' active' : '');
+    dot.dataset.index = index;
+    dot.dataset.label = 'صفحه ' + (index + 1);
+    dot.addEventListener('click', () => {
+        track.scrollTo({ left: page.offsetLeft, behavior: 'smooth' });
+    });
+    dotsContainer.appendChild(dot);
+});
+
+const dots = document.querySelectorAll('.dot');
+
+const updateDots = () => {
+    const scrollLeft = track.scrollLeft;
+    const pageWidth = track.clientWidth;
+    const currentIndex = Math.round(scrollLeft / pageWidth);
+    dots.forEach((dot, index) => {
+        dot.classList.toggle('active', index === currentIndex);
+    });
+};
+
+let scrollTimeout;
+track.addEventListener('scroll', () => {
+    clearTimeout(scrollTimeout);
+    scrollTimeout = setTimeout(updateDots, 50);
+});
+
+document.addEventListener('keydown', (e) => {
+    const pageWidth = track.clientWidth;
+    if(e.key === 'ArrowRight') {
+        track.scrollBy({ left: -pageWidth, behavior: 'smooth' });
+    } else if(e.key === 'ArrowLeft') {
+        track.scrollBy({ left: pageWidth, behavior: 'smooth' });
+    }
+});
+
+const searchInput = document.getElementById('searchInput');
+searchInput.addEventListener('input', (e) => {
+    const term = e.target.value.toLowerCase();
+    const allCards = document.querySelectorAll('.system-card');
+    allCards.forEach(card => {
+        const title = card.querySelector('.system-title').textContent.toLowerCase();
+        const desc = card.querySelector('.system-desc').textContent.toLowerCase();
+        const ip = card.querySelector('.info-badge').textContent.toLowerCase();
+        if(title.includes(term) || desc.includes(term) || ip.includes(term)) {
+            card.style.opacity = '1';
+            card.style.transform = 'scale(1)';
+            card.style.pointerEvents = 'auto';
+        } else {
+            card.style.opacity = '0.15';
+            card.style.transform = 'scale(0.9)';
+            card.style.pointerEvents = 'none';
+        }
+    });
+    if(term === '') {
+        allCards.forEach(card => {
+            card.style.opacity = '';
+            card.style.transform = '';
+            card.style.pointerEvents = '';
+        });
+    }
+});
+
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if(entry.isIntersecting) {
+            const cards = entry.target.querySelectorAll('.system-card');
+            cards.forEach((card, i) => {
+                card.style.animation = 'none';
+                card.offsetHeight;
+                card.style.animation = `cardEnter .6s cubic-bezier(.34,1.56,.64,1) ${i * 0.05}s forwards`;
+            });
+        }
+    });
+}, { threshold: 0.5 });
+
+pages.forEach(page => observer.observe(page));
+</script>
+
+</body>
+</html>
